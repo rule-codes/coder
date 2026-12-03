@@ -1,10 +1,10 @@
 #if Checkpoint
     public import Coder_Core
     public import Checkpoint
-    import Parser
+    public import Parser
     import Serializer
 
-    extension OneOf {
+    extension OneOf.Coder {
 
         public struct Sequence<
             Input: Restorable & ~Copyable & ~Escapable,
@@ -27,7 +27,7 @@
             @inlinable
             public init(
                 absent: Failure,
-                @OneOf.Builder<Input, Output, Buffer, Failure> _ build: () -> OneOf.Deferred<Body>
+                @OneOf.Coder.Builder<Input, Output, Buffer, Failure> _ build: () -> OneOf.Coder.Deferred<Body>
             ) {
                 self.absent = absent
                 self.body = build()(absent: absent)
@@ -35,7 +35,7 @@
         }
     }
 
-    extension OneOf.Sequence
+    extension OneOf.Coder.Sequence
     where Input: ~Copyable & ~Escapable, Output: ~Copyable, Buffer: ~Copyable & ~Escapable {
         @inlinable
         public borrowing func parse(_ input: inout Input) throws(Failure) -> Output {

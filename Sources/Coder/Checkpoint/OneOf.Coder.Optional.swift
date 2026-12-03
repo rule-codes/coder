@@ -2,7 +2,7 @@
     public import Coder_Core
     public import Checkpoint
 
-    extension OneOf {
+    extension OneOf.Coder {
 
         public struct Optional<Content: Coding & ~Copyable>: Coding, ~Copyable
         where
@@ -42,7 +42,7 @@
             }
         }
     }
-    extension OneOf.Optional: Copyable
+    extension OneOf.Coder.Optional: Copyable
     where
         Content: Coding & Copyable,
         Content.Input: Restorable & ~Copyable & ~Escapable,
@@ -59,7 +59,7 @@
     {
         public consuming func optional(
             rejected: @escaping (Failure) -> Bool
-        ) -> OneOf.Optional<Self> {
+        ) -> OneOf.Coder.Optional<Self> {
             .init(self, rejected: rejected)
         }
     }

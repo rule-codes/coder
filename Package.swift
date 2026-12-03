@@ -72,7 +72,7 @@ let package = Package(
             url: "https://github.com/rule-codes/parser",
             branch: "main",
             traits: [
-                .trait(name: "Choice", condition: .when(traits: ["Choice"])),
+                .trait(name: "Choice", condition: .when(traits: ["Choice", "Checkpoint"])),
                 .trait(name: "IteratorLeaves", condition: .when(traits: ["IteratorLeaves"])),
                 .trait(name: "Always", condition: .when(traits: ["Always"])),
                 .trait(name: "Predicate", condition: .when(traits: ["Predicate"])),

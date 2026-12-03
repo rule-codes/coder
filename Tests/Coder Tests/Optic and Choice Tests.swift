@@ -67,7 +67,7 @@
             some Coding & Parsing<Substring, Node, Failure>
                 & Serializing<Node, Substring, Failure>
         {
-            return Coder::OneOf.Sequence(absent: Failure.absent) {
+            return OneOf.Coder.Sequence(absent: Failure.absent) {
                 Coder::Case(leaf, absent: Failure.absent) {
                     marker("@")
                     marker("leaf:")
@@ -131,7 +131,7 @@
                     throw .absent
                 }
             )
-            let choice = Coder::OneOf.Sequence(absent: Failure.absent) {
+            let choice = OneOf.Coder.Sequence(absent: Failure.absent) {
                 rejecting
                 rejecting
             }

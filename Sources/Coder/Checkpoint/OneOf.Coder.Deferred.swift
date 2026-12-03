@@ -1,9 +1,9 @@
 #if Checkpoint
     public import Coder_Core
-    import Parser
+    public import Parser
     import Serializer
 
-    extension OneOf {
+    extension OneOf.Coder {
 
         public struct Deferred<Node: Coding>
         where
@@ -21,7 +21,7 @@
         }
     }
 
-    extension OneOf.Deferred
+    extension OneOf.Coder.Deferred
     where
         Node.Input: ~Copyable & ~Escapable,
         Node.Output: ~Copyable,

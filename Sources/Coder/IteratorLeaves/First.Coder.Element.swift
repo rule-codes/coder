@@ -4,7 +4,7 @@
     public import Parser
     import Serializer
 
-    extension Coder::First {
+    extension First.Coder {
 
         public struct Element<
             Input: Iterator.`Protocol` & ~Copyable & ~Escapable,

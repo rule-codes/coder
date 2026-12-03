@@ -1,10 +1,10 @@
 #if Checkpoint
     public import Coder_Core
     public import Checkpoint
-    import Parser
+    public import Parser
     import Serializer
 
-    extension OneOf {
+    extension OneOf.Coder {
 
         @resultBuilder
         public struct Builder<
@@ -15,7 +15,7 @@
         > {}
     }
 
-    extension OneOf.Builder
+    extension OneOf.Coder.Builder
     where
         Input: Restorable & ~Copyable & ~Escapable,
         Output: ~Copyable & Escapable,
@@ -41,7 +41,7 @@
         @inlinable
         public static func buildPartialBlock<C: Coding>(
             first: C
-        ) -> OneOf.Deferred<C>
+        ) -> OneOf.Coder.Deferred<C>
         where
             C.Input == Input,
             C.Output == Output,
@@ -56,9 +56,9 @@
 
         @inlinable
         public static func buildPartialBlock<Accumulated: Coding, Next: Coding>(
-            accumulated: OneOf.Deferred<Accumulated>,
+            accumulated: OneOf.Coder.Deferred<Accumulated>,
             next: Next
-        ) -> OneOf.Deferred<OneOf.Two<Accumulated, Next>>
+        ) -> OneOf.Coder.Deferred<OneOf.Coder.Two<Accumulated, Next>>
         where
             Accumulated.Input == Input,
             Accumulated.Output == Output,
@@ -75,7 +75,7 @@
             Next.Output: ~Copyable & Escapable,
             Next.Buffer: ~Copyable & ~Escapable
         {
-            .init { absent in OneOf.Two(accumulated(absent: absent), next, absent: absent) }
+            .init { absent in OneOf.Coder.Two(accumulated(absent: absent), next, absent: absent) }
         }
     }
 

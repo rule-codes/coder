@@ -9,19 +9,19 @@
     import Testing
 
     @Suite
-    struct `Coder::First Tests` {
+    struct `First.Coder Tests` {
 
         @Test
         func `Element serializes the given element`() {
             var buffer = "a"
-            Coder::First.Element<Characters, String>().serialize("b", into: &buffer)
+            First.Coder.Element<Characters, String>().serialize("b", into: &buffer)
             #expect(buffer == "ab")
         }
 
         @Test
         func `Element parses the first element`() throws(any Swift::Error) {
             var input = Characters("ab")
-            #expect(try Coder::First.Element<Characters, String>().parse(&input) == "a")
+            #expect(try First.Coder.Element<Characters, String>().parse(&input) == "a")
             #expect(input.remainder == "b")
         }
 
@@ -29,11 +29,11 @@
         func `Where refuses to serialize an element its predicate rejects`() {
             var buffer = ""
             #expect(
-                throws: Coder::First.Where<Characters, String>.Failure.right(
+                throws: First.Coder.Where<Characters, String>.Failure.right(
                     .predicateFailed(expected: "letter")
                 )
             ) {
-                try Coder::First.Where<Characters, String>(expected: "letter", \.isLetter)
+                try First.Coder.Where<Characters, String>(expected: "letter", \.isLetter)
                     .serialize("1", into: &buffer)
             }
             #expect(buffer.isEmpty)
@@ -89,7 +89,7 @@
                 & Serializing<Character, String, Failure>
         {
             Coder::ConsumingLiteral<Characters, String>(["["])
-            Coder::First.Element()
+            First.Coder.Element()
             Coder::ConsumingLiteral<Characters, String>(["]"])
         }
     }

@@ -3,7 +3,7 @@
 import PackageDescription
 
 let package = Package(
-    name: "swift-coder-derived-grammars",
+    name: "derived-grammars",
     platforms: [.macOS(.v27)],
     products: [
         .library(name: "Derived Grammars", targets: ["Derived Grammars"]),
@@ -14,16 +14,15 @@ let package = Package(
             path: "../..",
             traits: ["Pair", "Skip", "Map", "Optic", "Checkpoint"]
         ),
-        .package(path: "../../../../swift-molecules/swift-isomorphism-derivation"),
-        .package(path: "../../../../swift-molecules/swift-prism-derivation"),
+        .package(url: "https://github.com/rule-codes/optic", branch: "main"),
     ],
     targets: [
         .target(
             name: "Derived Grammars",
             dependencies: [
                 .product(name: "Coder", package: "coder"),
-                .product(name: "Isomorphism Macro", package: "swift-optic"),
-                .product(name: "Prism Macro", package: "swift-optic"),
+                .product(name: "Isomorphism Macro", package: "optic"),
+                .product(name: "Prism Macro", package: "optic"),
             ]
         ),
         .executableTarget(
@@ -34,7 +33,7 @@ let package = Package(
             name: "Derived Grammars Tests",
             dependencies: [
                 .target(name: "Derived Grammars"),
-                .product(name: "Prism Macro", package: "swift-optic"),
+                .product(name: "Prism Macro", package: "optic"),
             ]
         ),
     ],

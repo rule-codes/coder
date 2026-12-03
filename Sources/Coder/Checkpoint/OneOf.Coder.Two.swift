@@ -1,10 +1,10 @@
 #if Checkpoint
     public import Coder_Core
     public import Checkpoint
-    import Parser
+    public import Parser
     import Serializer
 
-    extension OneOf {
+    extension OneOf.Coder {
 
         public struct Two<P0: Coding & ~Copyable, P1: Coding & ~Copyable>: Coding, ~Copyable
         where
@@ -79,7 +79,7 @@
         }
     }
 
-    extension OneOf.Two: Copyable
+    extension OneOf.Coder.Two: Copyable
     where
         P0: Coding & Copyable,
         P1: Coding & Copyable,

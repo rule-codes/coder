@@ -92,7 +92,7 @@ extension Node {
             some Coding & Parsing<Substring, Node, GrammarFailure>
                 & Serializing<Node, Substring, GrammarFailure>
         {
-            Coder::OneOf.Sequence(absent: .rejected) {
+            OneOf.Coder.Sequence(absent: .rejected) {
                 Coder::Case(Node.prisms.leaf, absent: .rejected) {
                     literal("leaf(")
                     Coder::Coder {

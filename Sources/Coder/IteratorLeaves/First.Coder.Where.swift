@@ -5,7 +5,7 @@
     public import Parser
     import Serializer
 
-    extension Coder::First {
+    extension First.Coder {
 
         public struct Where<
             Input: Iterator.`Protocol` & ~Copyable & ~Escapable,

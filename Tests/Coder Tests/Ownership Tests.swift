@@ -167,7 +167,7 @@ extension LinearCoder {
         @Test func directAlternativeRetainsTwoNoncopyableBranches() throws {
             let counter = Destructions()
             func scope() throws {
-                let choice = Coder::OneOf.Two(
+                let choice = OneOf.Coder.Two(
                     OwnedChoice(resource: Resource(counter: counter), byte: 1),
                     OwnedChoice(resource: Resource(counter: counter), byte: 2),
                     absent: .absent
