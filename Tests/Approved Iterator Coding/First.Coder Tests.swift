@@ -2,8 +2,6 @@
     import Coder
     import Either
     import Iterator
-    import Coder
-    import Parser
     import Parser
     import Serializer
     import Testing

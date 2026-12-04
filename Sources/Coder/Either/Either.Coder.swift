@@ -40,6 +40,7 @@
                     } catch {
                         throw .left(error)
                     }
+
                 case .right(let parser):
                     do throws(Right.Failure) {
                         return try parser.parse(&input)
@@ -59,6 +60,7 @@
                     do throws(Left.Failure) { try coder.serialize(output, into: &buffer) } catch {
                         throw .left(error)
                     }
+
                 case .right(let coder):
                     do throws(Right.Failure) { try coder.serialize(output, into: &buffer) } catch {
                         throw .right(error)

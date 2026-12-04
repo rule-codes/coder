@@ -1,10 +1,7 @@
 #if IteratorLeaves && Pair && Skip && Map && Either
     import Coder
-    import Coder
     import Either
     import Iterator
-    import Coder
-    import Parser
     import Parser
     import Serializer
     import Testing

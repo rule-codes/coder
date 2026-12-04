@@ -58,6 +58,7 @@ where
                 switch output {
                 case .none:
                     return
+
                 case .some:
                     throw .right(.unexpectedValue)
                 }
@@ -69,6 +70,7 @@ where
                 } catch {
                     throw .left(error)
                 }
+
             case .none:
                 throw .right(.missingValue)
             }

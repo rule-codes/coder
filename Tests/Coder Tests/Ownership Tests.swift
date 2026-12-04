@@ -200,6 +200,7 @@ extension LinearCoder {
                     case .leaf(let value):
                         visit(value)
                         return true
+
                     case .empty: return false
                     }
                 }
