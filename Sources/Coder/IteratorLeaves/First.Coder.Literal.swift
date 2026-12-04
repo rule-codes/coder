@@ -29,4 +29,14 @@
             }
         }
     }
+
+    @available(*, deprecated, renamed: "First.Coder.Literal")
+    public typealias ConsumingLiteral<
+        Input: Iterator.`Protocol` & ~Copyable & ~Escapable,
+        OutputBuffer: RangeReplaceableCollection
+    > = First.Coder.Literal<Input, OutputBuffer>
+    where
+        Input.Element: Equatable & Copyable & Escapable,
+        Input.Failure == Never,
+        OutputBuffer.Element == Input.Element
 #endif

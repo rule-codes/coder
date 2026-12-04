@@ -28,9 +28,9 @@
         }
 
         // swift-linter:disable:next compound identifier
-        // REASON: the Coding overload of `Parsing.mapFailure` and `Serializing.mapFailure`
-        // (parser, serializer); it must keep their name to be chosen over both for a coder,
-        // so it is renamed only together with them.
+        // REASON: rule I10 names it: the thrown type of a parser, serializer or coder is changed
+        // by `mapFailure(_:)`. It is the Coding overload of `Parsing.mapFailure` and
+        // `Serializing.mapFailure`, and must have their name to be chosen over both for a coder.
         @inlinable public consuming func mapFailure<E: Swift::Error>(
             _ transform: @escaping (Failure) -> E
         )

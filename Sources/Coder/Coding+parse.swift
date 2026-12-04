@@ -16,4 +16,12 @@ where
         guard cursor.isEmpty else { throw failure }
         return output
     }
+
+    @available(*, deprecated, renamed: "parse(_:or:)")
+    public borrowing func parseAll(
+        _ input: consuming Input,
+        or failure: Failure
+    ) throws(Failure) -> Output {
+        try parse(input, or: failure)
+    }
 }
