@@ -1,5 +1,4 @@
 #if Checkpoint
-    public import Coder_Core
     public import Parser
     import Serializer
 

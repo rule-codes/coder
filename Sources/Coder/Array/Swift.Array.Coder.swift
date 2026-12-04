@@ -1,7 +1,6 @@
 import Binary
 public import Byte
 public import Cardinal
-public import Coder_Core
 
 extension Swift::Array where Element: Coding, Element.Input == ArraySlice<Byte>, Element.Buffer == [Byte], Element.Output: Copyable & Escapable {
 

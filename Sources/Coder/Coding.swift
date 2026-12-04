@@ -1,5 +1,5 @@
-@_exported public import Parser
-@_exported public import Serializer
+public import Parser
+public import Serializer
 
 public protocol Coding: Parsing, Serializing, ~Copyable
 where Input: ~Copyable & ~Escapable, Output: ~Copyable & ~Escapable, Buffer: ~Copyable & ~Escapable {

@@ -1,5 +1,4 @@
 #if Always
-    public import Coder_Core
     public import Always
 
     extension Always where Value == Void {
@@ -18,7 +17,7 @@
         ) -> Coder<Input, Buffer> { .init() }
     }
 
-    extension Coder_Core::Builder
+    extension Builder
     where Input: ~Copyable & ~Escapable, Buffer: ~Copyable & ~Escapable {
         public static func buildExpression(
             _ unit: Always<Void>

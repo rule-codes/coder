@@ -2,19 +2,21 @@
 
 public struct User: Equatable, Sendable {
     public let name: String
-    public let age: Int
-    public init(name: String, age: Int) {
+    public let age: UInt8
+    public init(name: String, age: UInt8) {
         self.name = name
         self.age = age
     }
 }
 
-public enum RecordFailure: Error, Equatable {
-    case rejected
-    case invalidAge(String)
-    case invalidName
-    case trailingInput
-    case repetition
+extension User {
+    public enum Failure: Swift.Error, Equatable {
+        case rejected
+        case invalidAge(String)
+        case invalidName
+        case trailingInput
+        case repetition
+    }
 }
 
 #if Pair && Skip && Map
@@ -23,17 +25,17 @@ public enum RecordFailure: Error, Equatable {
             public init() {}
             @Coder::Builder<Substring, String>
             public var body:
-                some Coding & Parsing<Substring, User, RecordFailure>
-                    & Serializing<User, String, RecordFailure>
+                some Coding & Parsing<Substring, User, User.Failure>
+                    & Serializing<User, String, User.Failure>
             {
                 Coder::Coder(
-                    { (fields: consuming Pair<String, String>) throws(RecordFailure) -> User in
-                        guard let age = Int(fields.second), (0...130).contains(age) else {
+                    { (fields: consuming Pair<String, String>) throws(User.Failure) -> User in
+                        guard let age = UInt8(fields.second), (0...130).contains(age) else {
                             throw .invalidAge(fields.second)
                         }
                         return User(name: fields.first, age: age)
                     },
-                    from: { (user: borrowing User) throws(RecordFailure) -> Pair<String, String> in
+                    from: { (user: borrowing User) throws(User.Failure) -> Pair<String, String> in
                         guard (0...130).contains(user.age) else {
                             throw .invalidAge(String(user.age))
                         }
@@ -51,35 +53,35 @@ public enum RecordFailure: Error, Equatable {
                 }
             }
 
-            public func whole(_ input: Substring) throws(RecordFailure) -> User {
-                try parseAll(input, or: .trailingInput)
+            public func whole(_ input: Substring) throws(User.Failure) -> User {
+                try parse(input, or: .trailingInput)
             }
         }
     }
 
-    private func literal(_ text: String) -> Coder<Substring, Void, String, RecordFailure> {
+    private func literal(_ text: String) -> Coder<Substring, Void, String, User.Failure> {
         Coder(
-            parse: { input throws(RecordFailure) in
+            parse: { input throws(User.Failure) in
                 guard input.hasPrefix(text) else { throw .rejected }
                 input.removeFirst(text.count)
             },
-            serialize: { _, buffer throws(RecordFailure) in buffer.append(contentsOf: text) }
+            serialize: { _, buffer throws(User.Failure) in buffer.append(contentsOf: text) }
         )
     }
 
     private func text(
         while accepts: @escaping (Character) -> Bool
     ) -> Coder<
-        Substring, String, String, RecordFailure
+        Substring, String, String, User.Failure
     > {
         Coder(
-            parse: { input throws(RecordFailure) in
+            parse: { input throws(User.Failure) in
                 let token = input.prefix(while: accepts)
                 guard !token.isEmpty else { throw .rejected }
                 input.removeFirst(token.count)
                 return String(token)
             },
-            serialize: { output, buffer throws(RecordFailure) in
+            serialize: { output, buffer throws(User.Failure) in
                 guard !output.isEmpty, output.allSatisfy(accepts) else { throw .rejected }
                 buffer.append(contentsOf: output)
             }
@@ -87,20 +89,22 @@ public enum RecordFailure: Error, Equatable {
     }
 
     #if Repetition
-        public struct UserRecords: Coding {
-            public init() {}
-            public var body:
-                some Coding & Parsing<Substring, [User], RecordFailure>
-                    & Serializing<[User], String, RecordFailure>
-            {
-                return Repetition((0...), operation: User.Coder()).coder(
-                    rejected: { $0 == .rejected },
-                    failure: { _ in .repetition }
-                )
+        extension User {
+            public struct Records: Coding {
+                public init() {}
+                public var body:
+                    some Coding & Parsing<Substring, [User], User.Failure>
+                        & Serializing<[User], String, User.Failure>
+                {
+                    return Repetition((0...), operation: User.Coder()).coder(
+                        rejected: { $0 == .rejected },
+                        failure: { _ in .repetition }
+                    )
+                }
             }
         }
-        public func records(_ input: inout Substring) throws(RecordFailure) -> [User] {
-            try UserRecords().parse(&input)
+        public func records(_ input: inout Substring) throws(User.Failure) -> [User] {
+            try User.Records().parse(&input)
         }
     #endif
 #endif

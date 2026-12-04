@@ -204,7 +204,7 @@ extension LinearCoder {
                     case .empty: return false
                     }
                 }
-                let coder = Coder::Case(prism, fold, absent: OwnedChoiceFailure.absent) {
+                let coder = Optic.Case.Coder(prism, fold, absent: OwnedChoiceFailure.absent) {
                     OwnedChoice(resource: Resource(counter: counter), byte: 2)
                 }
                 let source = LinearCase.leaf(2)

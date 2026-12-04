@@ -12,7 +12,7 @@
         @Test
         func `an array coder serializes by appending`() throws(any Swift::Error) {
             var buffer = ""
-            Coder::ConsumingLiteral<Characters, String>(["i", "d", "="]).serialize(
+            First.Coder.Literal<Characters, String>(["i", "d", "="]).serialize(
                 (),
                 into: &buffer
             )
@@ -21,7 +21,7 @@
 
         @Test
         func `an array coder round-trips as a void coder`() throws(any Swift::Error) {
-            let coder = Coder::ConsumingLiteral<Characters, String>(["i", "d", "="])
+            let coder = First.Coder.Literal<Characters, String>(["i", "d", "="])
             var buffer = ""
             coder.serialize((), into: &buffer)
             var cursor = Characters(buffer)
@@ -109,7 +109,7 @@
                     String, String, Either<Parser::ConsumingLiteral<Characters>.Error, Mismatch>
                 >
         {
-            Coder::ConsumingLiteral<Characters, String>(["<"])
+            First.Coder.Literal<Characters, String>(["<"])
             Constant("tag")
         }
     }

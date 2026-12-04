@@ -1,4 +1,29 @@
-public import Coder_Core
+@resultBuilder
+public struct Builder<Input: ~Copyable & ~Escapable, Buffer: ~Copyable & ~Escapable> {}
 
-public typealias Builder<Input: ~Copyable & ~Escapable, Buffer: ~Copyable & ~Escapable> =
-    Coder_Core::Builder<Input, Buffer>
+extension Builder where Input: ~Copyable & ~Escapable, Buffer: ~Copyable & ~Escapable {
+    @inlinable public static func buildExpression<C: Coding & ~Copyable>(_ coder: consuming C) -> C
+    where
+        C.Input == Input,
+        C.Buffer == Buffer,
+        C.Input: ~Copyable & ~Escapable,
+        C.Output: ~Copyable & ~Escapable,
+        C.Buffer: ~Copyable & ~Escapable
+    { coder }
+    @inlinable public static func buildBlock<C: Coding & ~Copyable>(_ coder: consuming C) -> C
+    where
+        C.Input == Input,
+        C.Buffer == Buffer,
+        C.Input: ~Copyable & ~Escapable,
+        C.Output: ~Copyable & ~Escapable,
+        C.Buffer: ~Copyable & ~Escapable
+    { coder }
+    @inlinable public static func buildPartialBlock<C: Coding & ~Copyable>(first: consuming C) -> C
+    where
+        C.Input == Input,
+        C.Buffer == Buffer,
+        C.Input: ~Copyable & ~Escapable,
+        C.Output: ~Copyable & ~Escapable,
+        C.Buffer: ~Copyable & ~Escapable
+    { first }
+}

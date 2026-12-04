@@ -1,5 +1,4 @@
 #if IteratorLeaves
-    public import Coder_Core
     public import Either
     public import Iterator
     public import Parser

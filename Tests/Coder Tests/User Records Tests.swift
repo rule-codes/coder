@@ -23,7 +23,7 @@ import User_Records_Model
             var input: Substring = "Alice,30\nCarol,25\n"
             #expect(try User.Coder().parse(&input) == User(name: "Alice", age: 30))
             #expect(input == "Carol,25\n")
-            #expect(throws: RecordFailure.trailingInput) {
+            #expect(throws: User.Failure.trailingInput) {
                 try User.Coder().whole("Alice,30\nextra")
             }
         }
@@ -33,17 +33,17 @@ import User_Records_Model
                 "Alice,\n",
                 "Alice1,30\n",
             ] {
-                #expect(throws: RecordFailure.rejected) { try User.Coder().whole(Substring(wire)) }
+                #expect(throws: User.Failure.rejected) { try User.Coder().whole(Substring(wire)) }
             }
         }
         @Test func invalidSerializationValidatesBeforeWriting() {
             for user in [
-                User(name: "Alice", age: -1), User(name: "Alice", age: 131),
+                User(name: "Alice", age: 131),
                 User(name: "", age: 20),
                 User(name: "A,B", age: 20),
             ] {
                 var output = "prefix:"
-                #expect(throws: RecordFailure.self) {
+                #expect(throws: User.Failure.self) {
                     try User.Coder().serialize(user, into: &output)
                 }
                 #expect(output == "prefix:")
@@ -57,7 +57,7 @@ import User_Records_Model
         @Test func invalidAgeIsFatalAfterCompleteRecord() {
             for age in ["131", String(repeating: "9", count: 100)] {
                 var input = Substring("Alice,30\nBob,\(age)\nCarol,25\n")
-                #expect(throws: RecordFailure.invalidAge(age)) { try records(&input) }
+                #expect(throws: User.Failure.invalidAge(age)) { try records(&input) }
                 #expect(input == "Carol,25\n")
             }
         }

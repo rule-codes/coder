@@ -1,5 +1,4 @@
 #if Pair
-    public import Coder_Core
     public import Either
     public import Pair
     import Parser
@@ -31,9 +30,9 @@
 
             public let second: Second
 
-            public let firstFailure: (First.Failure) -> Failure
+            @usableFromInline internal let firstFailure: (First.Failure) -> Failure
 
-            public let secondFailure: (Second.Failure) -> Failure
+            @usableFromInline internal let secondFailure: (Second.Failure) -> Failure
 
             @inlinable
             public init(

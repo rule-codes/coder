@@ -1,5 +1,3 @@
-public import Coder_Core
-
 public struct Coder<
     Input: ~Copyable & ~Escapable,
     Output: ~Copyable & ~Escapable,
@@ -52,7 +50,7 @@ where
     Buffer: ~Copyable & ~Escapable
 {
 
-    @inlinable public init<C: Coding>(@Coder_Core::Builder<Input, Buffer> _ build: () -> C)
+    @inlinable public init<C: Coding>(@Builder<Input, Buffer> _ build: () -> C)
     where
         C.Input == Input,
         C.Output == Output,
@@ -74,7 +72,7 @@ where
     @inlinable public init<C: Coding>(
         _ input: Input.Type,
         _ buffer: Buffer.Type,
-        @Coder_Core::Builder<Input, Buffer> _ build: () -> C
+        @Builder<Input, Buffer> _ build: () -> C
     )
     where
         C.Input == Input,
@@ -91,7 +89,7 @@ where
     @inlinable public init<C: Coding>(
         _ forward: @escaping (consuming C.Output) -> Output,
         from backward: @escaping (borrowing Output) -> C.Output,
-        @Coder_Core::Builder<Input, Buffer> _ build: () -> C
+        @Builder<Input, Buffer> _ build: () -> C
     )
     where
         C.Input == Input,
@@ -112,7 +110,7 @@ where
     @inlinable public init<C: Coding>(
         _ forward: @escaping (consuming C.Output) throws(Failure) -> Output,
         from backward: @escaping (borrowing Output) throws(Failure) -> C.Output,
-        @Coder_Core::Builder<Input, Buffer> _ build: () -> C
+        @Builder<Input, Buffer> _ build: () -> C
     )
     where
         C.Input == Input,

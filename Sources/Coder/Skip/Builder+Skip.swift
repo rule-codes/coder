@@ -1,8 +1,7 @@
 #if Skip
-    public import Coder_Core
     public import Skip
     public import Either
-    extension Coder_Core::Builder
+    extension Builder
     where Input: ~Copyable & ~Escapable, Buffer: ~Copyable & ~Escapable {
         @inlinable
         public static func buildPartialBlock<A: Coding & ~Copyable, N: Coding & ~Copyable>(

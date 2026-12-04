@@ -1,6 +1,5 @@
 #if Either
-    public import Coder_Core
-    extension Coder_Core::Builder
+    extension Builder
     where Input: ~Copyable & ~Escapable, Buffer: ~Copyable & ~Escapable {
         @inlinable public static func buildOptional<C: Coding>(
             _ coder: C?

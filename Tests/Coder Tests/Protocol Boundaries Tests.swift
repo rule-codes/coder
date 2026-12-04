@@ -21,8 +21,8 @@ import User_Records_Model
             case mismatch
             case missingBody
             case invalidUTF8
-            case malformed(RecordFailure)
-            case unprintable(RecordFailure)
+            case malformed(User.Failure)
+            case unprintable(User.Failure)
         }
 
         struct Method: Coding {
@@ -53,7 +53,7 @@ import User_Records_Model
                     throw .invalidUTF8
                 }
                 let value: User
-                do throws(RecordFailure) { value = try User.Coder().whole(text[...]) } catch {
+                do throws(User.Failure) { value = try User.Coder().whole(text[...]) } catch {
                     throw .malformed(error)
                 }
                 input.content = nil
@@ -61,7 +61,7 @@ import User_Records_Model
             }
             func serialize(_ output: borrowing User, into buffer: inout Request) throws(Failure) {
                 var text = ""
-                do throws(RecordFailure) { try User.Coder().serialize(output, into: &text) } catch {
+                do throws(User.Failure) { try User.Coder().serialize(output, into: &text) } catch {
                     throw .unprintable(error)
                 }
                 buffer.content = Array(text.utf8)

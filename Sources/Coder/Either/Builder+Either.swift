@@ -1,8 +1,7 @@
 #if Either
-    public import Coder_Core
     public import Either
 
-    extension Coder_Core::Builder
+    extension Builder
     where Input: ~Copyable & ~Escapable, Buffer: ~Copyable & ~Escapable {
         @inlinable
         public static func buildExpression<L: Coding & ~Copyable, R: Coding & ~Copyable>(

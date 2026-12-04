@@ -1,11 +1,10 @@
 #if Operation
-    public import Coder_Core
     public import Operation
     public import Optic
     import Parser
     import Serializer
 
-    extension Coder::Case
+    extension Optic.Case.Coder
     where
         Input: ~Copyable & ~Escapable,
         Source: ~Copyable,
@@ -27,7 +26,7 @@
         public init<Buffer: ~Copyable & ~Escapable>(
             _ case: Optic::Optic<Source, Source, Focus, Focus>.Case,
             absent: Content.Failure,
-            @Coder_Core::Builder<Input, Buffer> content: () -> Content
+            @Coder::Builder<Input, Buffer> content: () -> Content
         ) where Content.Buffer == Buffer {
             self.init(`case`.prism, `case`.fold, absent: absent, content: content)
         }
@@ -42,7 +41,7 @@
         }
     }
 
-    extension Coder::Case
+    extension Optic.Case.Coder
     where
         Input: ~Copyable & ~Escapable,
         Source: Operation.Coproduct & ~Copyable,
@@ -54,7 +53,7 @@
         public init<Buffer: ~Copyable & ~Escapable>(
             _ keyPath: KeyPath<Source.Cases, Optic::Optic<Source, Source, Focus, Focus>.Case>,
             absent: Content.Failure,
-            @Coder_Core::Builder<Input, Buffer> content: () -> Content
+            @Coder::Builder<Input, Buffer> content: () -> Content
         ) where Content.Buffer == Buffer {
             self.init(Source.cases[keyPath: keyPath], absent: absent, content: content)
         }
@@ -69,7 +68,7 @@
         }
     }
 
-    extension Coder::Case
+    extension Optic.Case.Coder
     where
         Input: ~Copyable & ~Escapable,
         Source: ~Copyable,
@@ -102,7 +101,7 @@
             _ prism: Optic::Optic<Source, Source, Focus, Focus>.Prism,
             _ fold: Optic::Optic<Source, Source, Focus, Focus>.Fold,
             absent: Content.Failure,
-            @Coder_Core::Builder<Input, Buffer> content: () -> Inner
+            @Coder::Builder<Input, Buffer> content: () -> Inner
         )
         where
             Focus == Operation.Application<Index>,
@@ -141,7 +140,7 @@
         public init<Index: Operation.Symbol, Inner: Coding, Buffer: ~Copyable & ~Escapable>(
             _ case: Optic::Optic<Source, Source, Focus, Focus>.Case,
             absent: Content.Failure,
-            @Coder_Core::Builder<Input, Buffer> content: () -> Inner
+            @Coder::Builder<Input, Buffer> content: () -> Inner
         )
         where
             Focus == Operation.Application<Index>,
@@ -158,7 +157,7 @@
         }
     }
 
-    extension Coder::Case
+    extension Optic.Case.Coder
     where
         Input: ~Copyable & ~Escapable,
         Source: Operation.Coproduct & ~Copyable,
@@ -189,7 +188,7 @@
         public init<Index: Operation.Symbol, Inner: Coding, Buffer: ~Copyable & ~Escapable>(
             _ keyPath: KeyPath<Source.Cases, Optic::Optic<Source, Source, Focus, Focus>.Case>,
             absent: Content.Failure,
-            @Coder_Core::Builder<Input, Buffer> content: () -> Inner
+            @Coder::Builder<Input, Buffer> content: () -> Inner
         )
         where
             Focus == Operation.Application<Index>,

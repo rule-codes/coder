@@ -1,5 +1,4 @@
 #if Map
-    public import Coder_Core
     public import Map
 
     extension Map.Error where Source: Swift::Error, Target: Swift::Error, Failure == Never {

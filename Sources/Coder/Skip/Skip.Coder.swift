@@ -1,5 +1,4 @@
 #if Skip
-    public import Coder_Core
     public import Skip
 
     extension Skip where Kept: ~Copyable, Dropped == Void {
@@ -25,8 +24,8 @@
             public let kept: A
             public let dropped: N
             public let leading: Bool
-            public let keptFailure: (A.Failure) -> Failure
-            public let droppedFailure: (N.Failure) -> Failure
+            @usableFromInline internal let keptFailure: (A.Failure) -> Failure
+            @usableFromInline internal let droppedFailure: (N.Failure) -> Failure
             @inlinable public init(
                 _ kept: consuming A,
                 _ dropped: consuming N,

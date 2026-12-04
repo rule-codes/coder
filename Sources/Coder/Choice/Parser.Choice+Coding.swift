@@ -1,5 +1,4 @@
 #if Choice
-    public import Coder_Core
     public import Parser
     import Serializer
     public import Checkpoint

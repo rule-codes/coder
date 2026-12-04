@@ -1,44 +1,51 @@
 #if Optic
-    public import Coder_Core
     import Either
     public import Optic
     import Parser
     import Serializer
 
-    public struct Case<
-        Input: ~Copyable & ~Escapable,
+    extension Optic.Case
+    where
         Source: ~Copyable,
         Focus: ~Copyable,
-        Content: Coding & ~Copyable
-    >: ~Copyable
-    where
-        Content.Input == Input,
-        Content.Output == Focus,
-        Content.Buffer: ~Copyable & ~Escapable
+        Target == Source,
+        Replacement == Focus
     {
-        public let prism: Optic::Optic<Source, Source, Focus, Focus>.Prism
+        /// Codes one case of `Source`: the prism embeds what `Content` parses, and the fold
+        /// visits the focus that `Content` serializes.
+        public struct Coder<
+            Input: ~Copyable & ~Escapable,
+            Content: Coding & ~Copyable
+        >: ~Copyable
+        where
+            Content.Input == Input,
+            Content.Output == Focus,
+            Content.Buffer: ~Copyable & ~Escapable
+        {
+            public let prism: Optic::Optic<Source, Source, Focus, Focus>.Prism
 
-        public let fold: Optic::Optic<Source, Source, Focus, Focus>.Fold
+            public let fold: Optic::Optic<Source, Source, Focus, Focus>.Fold
 
-        public let absent: Content.Failure
+            public let absent: Content.Failure
 
-        public let content: Content
+            public let content: Content
 
-        @inlinable
-        public init<Buffer: ~Copyable & ~Escapable>(
-            _ prism: Optic::Optic<Source, Source, Focus, Focus>.Prism,
-            _ fold: Optic::Optic<Source, Source, Focus, Focus>.Fold,
-            absent: Content.Failure,
-            @Coder_Core::Builder<Input, Buffer> content: () -> Content
-        ) where Content.Buffer == Buffer {
-            self.prism = prism
-            self.fold = fold
-            self.absent = absent
-            self.content = content()
+            @inlinable
+            public init<Buffer: ~Copyable & ~Escapable>(
+                _ prism: Optic::Optic<Source, Source, Focus, Focus>.Prism,
+                _ fold: Optic::Optic<Source, Source, Focus, Focus>.Fold,
+                absent: Content.Failure,
+                @Coder::Builder<Input, Buffer> content: () -> Content
+            ) where Content.Buffer == Buffer {
+                self.prism = prism
+                self.fold = fold
+                self.absent = absent
+                self.content = content()
+            }
         }
     }
 
-    extension Case
+    extension Optic.Case.Coder
     where
         Input: ~Copyable & ~Escapable,
         Source: Copyable,
@@ -51,13 +58,13 @@
         public init<Buffer: ~Copyable & ~Escapable>(
             _ prism: Optic::Optic<Source, Source, Focus, Focus>.Prism,
             absent: Content.Failure,
-            @Coder_Core::Builder<Input, Buffer> content: () -> Content
+            @Coder::Builder<Input, Buffer> content: () -> Content
         ) where Content.Buffer == Buffer {
             self.init(prism, .init(prism), absent: absent, content: content)
         }
     }
 
-    extension Case: Parsing
+    extension Optic.Case.Coder: Parsing
     where
         Input: ~Copyable & ~Escapable,
         Source: ~Copyable,
@@ -76,7 +83,7 @@
         }
     }
 
-    extension Case: Serializing
+    extension Optic.Case.Coder: Serializing
     where
         Input: ~Copyable & ~Escapable,
         Source: ~Copyable,
@@ -109,17 +116,16 @@
         }
     }
 
-    extension Case: Coding
+    extension Optic.Case.Coder: Coding
     where
         Input: ~Copyable & ~Escapable,
         Source: ~Copyable,
         Focus: ~Copyable,
         Content: ~Copyable,
-        Content: ~Copyable,
         Content.Buffer: ~Copyable & ~Escapable
     {}
 
-    extension Case: Copyable
+    extension Optic.Case.Coder: Copyable
     where
         Input: ~Copyable & ~Escapable,
         Source: ~Copyable,

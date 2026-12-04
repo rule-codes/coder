@@ -1,7 +1,6 @@
 import Binary
 public import Byte
 import Cardinal
-public import Coder_Core
 
 extension Swift::String.Coder {
 

@@ -1,5 +1,4 @@
 #if Operation
-    public import Coder_Core
     public import Operation
     import Parser
     import Serializer

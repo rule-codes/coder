@@ -1,5 +1,4 @@
 #if Either
-    public import Coder_Core
     public import Either
 
     extension Either

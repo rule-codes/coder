@@ -76,7 +76,7 @@
             var input: Substring = "1,2,3,4"
             #expect(try Self.list.parse(&input) == [1, 2, 3])
             #expect(input == ",4")
-            #expect(throws: Failure.trailing) { try Self.list.parseAll("1,2,3,4", or: .trailing) }
+            #expect(throws: Failure.trailing) { try Self.list.parse("1,2,3,4", or: .trailing) }
         }
         @Test func rejectedElementRestoresSeparatorAndConsumedElement() throws {
             for wire in ["1,", "1,xrest"] {

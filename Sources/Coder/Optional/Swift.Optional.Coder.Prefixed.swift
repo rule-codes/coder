@@ -1,6 +1,5 @@
 import Binary
 public import Byte
-public import Coder_Core
 
 extension Swift::Optional.Coder where Wrapped.Input == ArraySlice<Byte>, Wrapped.Buffer == [Byte], Wrapped.Output: Copyable & Escapable {
 

@@ -1,5 +1,4 @@
 #if Repetition
-    public import Coder_Core
     public import Repetition
     public import Cardinal
     public import Checkpoint

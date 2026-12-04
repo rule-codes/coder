@@ -93,7 +93,7 @@ extension Node {
                 & Serializing<Node, Substring, GrammarFailure>
         {
             OneOf.Coder.Sequence(absent: .rejected) {
-                Coder::Case(Node.prisms.leaf, absent: .rejected) {
+                Optic.Case.Coder(Node.prisms.leaf, absent: .rejected) {
                     literal("leaf(")
                     Coder::Coder {
                         nodeInteger()
@@ -101,7 +101,7 @@ extension Node {
                     }
                     .mapFailure(syntaxFailure)
                 }
-                Coder::Case(Node.prisms.pair, absent: .rejected) {
+                Optic.Case.Coder(Node.prisms.pair, absent: .rejected) {
                     literal("pair(")
                     Coder::Coder {
                         nodeInteger()

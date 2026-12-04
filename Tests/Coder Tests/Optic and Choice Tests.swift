@@ -68,12 +68,12 @@
                 & Serializing<Node, Substring, Failure>
         {
             return OneOf.Coder.Sequence(absent: Failure.absent) {
-                Coder::Case(leaf, absent: Failure.absent) {
+                Optic.Case.Coder(leaf, absent: Failure.absent) {
                     marker("@")
                     marker("leaf:")
                     integer
                 }
-                Coder::Case(word, absent: Failure.absent) {
+                Optic.Case.Coder(word, absent: Failure.absent) {
                     marker("@")
                     marker("word:")
                     letters
@@ -108,7 +108,7 @@
             #expect(input == "@unknown:3")
         }
         @Test func wrongCaseRejectsBeforeWriting() {
-            let leaf = Coder::Case(Self.leaf, absent: Failure.absent) { Self.integer }
+            let leaf = Optic.Case.Coder(Self.leaf, absent: Failure.absent) { Self.integer }
             var buffer: Substring = "prefix:"
             #expect(throws: Failure.absent) { try leaf.serialize(.word("name"), into: &buffer) }
             #expect(buffer == "prefix:")

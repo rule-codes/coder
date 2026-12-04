@@ -1,5 +1,4 @@
 #if Predicate
-    public import Coder_Core
     public import Predicate
 
     extension Predicate where T: ~Copyable & Escapable {

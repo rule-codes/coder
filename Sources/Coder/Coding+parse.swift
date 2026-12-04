@@ -1,5 +1,3 @@
-public import Coder_Core
-
 extension Coding
 where
     Self: ~Copyable,
@@ -8,7 +6,8 @@ where
     Buffer: ~Copyable & ~Escapable
 {
 
-    public borrowing func parseAll(
+    /// Parses all of `input`, and throws `failure` when input is left over.
+    public borrowing func parse(
         _ input: consuming Input,
         or failure: Failure
     ) throws(Failure) -> Output {

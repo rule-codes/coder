@@ -11,7 +11,7 @@
 
         @Test
         func `a case keyed by its key path round trips a call`() throws(any Swift::Error) {
-            let coder = Coder::Case(\Fixture.Call.Cases.echo, absent: Mismatch.absent) {
+            let coder = Optic.Case.Coder(\Fixture.Call.Cases.echo, absent: Mismatch.absent) {
                 Word.Coder()
             }
 
@@ -29,7 +29,7 @@
 
         @Test
         func `each case of a coproduct keys its own coder`() throws(any Swift::Error) {
-            let coder = Coder::Case(\Fixture.Call.Cases.shout, absent: Mismatch.absent) {
+            let coder = Optic.Case.Coder(\Fixture.Call.Cases.shout, absent: Mismatch.absent) {
                 Word.Coder()
             }
 
@@ -49,7 +49,7 @@
         func `a case keyed by its optic case takes its content as a value`()
             throws(any Swift::Error)
         {
-            let coder = Coder::Case(
+            let coder = Optic.Case.Coder(
                 Fixture.Call.cases.echo,
                 absent: Mismatch.absent,
                 content: Word.Coder()
@@ -62,7 +62,7 @@
 
         @Test
         func `serializing a call the case does not match throws the absent failure`() {
-            let coder = Coder::Case(\Fixture.Call.Cases.echo, absent: Mismatch.absent) {
+            let coder = Optic.Case.Coder(\Fixture.Call.Cases.echo, absent: Mismatch.absent) {
                 Word.Coder()
             }
 

@@ -86,9 +86,9 @@
             some Coding & Parsing<Characters, Character, Failure>
                 & Serializing<Character, String, Failure>
         {
-            Coder::ConsumingLiteral<Characters, String>(["["])
+            First.Coder.Literal<Characters, String>(["["])
             First.Coder.Element()
-            Coder::ConsumingLiteral<Characters, String>(["]"])
+            First.Coder.Literal<Characters, String>(["]"])
         }
     }
 #endif

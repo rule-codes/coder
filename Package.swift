@@ -4,12 +4,7 @@ import PackageDescription
 let package = Package(
     name: "coder",
     platforms: [.macOS(.v27), .iOS(.v27), .tvOS(.v27), .watchOS(.v27), .visionOS(.v27)],
-    products: [
-        .library(name: "Coder", targets: ["Coder"]),
-        .library(name: "Coder Foundation Integration", targets: ["Coder Foundation Integration"]),
-        .library(name: "Coder Test Support", targets: ["Coder Test Support"]),
-        .executable(name: "CoderUserRecords", targets: ["User Records Example"]),
-    ],
+    products: [.library(name: "Coder", targets: ["Coder"])],
     traits: [
         .trait(
             name: "Choice",
@@ -128,16 +123,8 @@ let package = Package(
     ],
     targets: [
         .target(
-            name: "Coder Core",
-            dependencies: [
-                .product(name: "Parser", package: "parser"),
-                .product(name: "Serializer", package: "serializer"),
-            ]
-        ),
-        .target(
             name: "Coder",
             dependencies: [
-                .target(name: "Coder Core"),
                 .product(name: "Always", package: "always"),
                 .product(name: "Binary", package: "binary"),
                 .product(name: "Repetition", package: "repetition"),
@@ -157,17 +144,10 @@ let package = Package(
                 .product(name: "Iterator", package: "iterator"),
             ]
         ),
-        .target(name: "Coder Foundation Integration", dependencies: [.target(name: "Coder")]),
-        .target(
-            name: "Coder Test Support",
-            dependencies: [.target(name: "Coder")],
-            path: "Tests/Support"
-        ),
         .testTarget(
             name: "Coder Tests",
             dependencies: [
-                .target(name: "Coder"), .target(name: "Coder Test Support"),
-                .target(name: "User Records Model"),
+                .target(name: "Coder"), .target(name: "User Records Model"),
                 .product(name: "Byte", package: "byte"),
                 .product(name: "Cardinal", package: "cardinal"),
             ]
