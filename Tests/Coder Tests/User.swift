@@ -1,16 +1,16 @@
 import Coder
 
-public struct User: Equatable, Sendable {
-    public let name: String
-    public let age: UInt8
-    public init(name: String, age: UInt8) {
+struct User: Equatable, Sendable {
+    let name: String
+    let age: UInt8
+    init(name: String, age: UInt8) {
         self.name = name
         self.age = age
     }
 }
 
 extension User {
-    public enum Failure: Swift.Error, Equatable {
+    enum Failure: Swift.Error, Equatable {
         case rejected
         case invalidAge(String)
         case invalidName
@@ -21,10 +21,10 @@ extension User {
 
 #if Pair && Skip && Map
     extension User {
-        public struct Coder: Coding {
-            public init() {}
+        struct Coder: Coding {
+            init() {}
             @Coder::Builder<Substring, String>
-            public var body:
+            var body:
                 some Coding & Parsing<Substring, User, User.Failure>
                     & Serializing<User, String, User.Failure>
             {
@@ -53,7 +53,7 @@ extension User {
                 }
             }
 
-            public func whole(_ input: Substring) throws(User.Failure) -> User {
+            func whole(_ input: Substring) throws(User.Failure) -> User {
                 try parse(input, or: .trailingInput)
             }
         }
@@ -90,9 +90,9 @@ extension User {
 
     #if Repetition
         extension User {
-            public struct Records: Coding {
-                public init() {}
-                public var body:
+            struct Records: Coding {
+                init() {}
+                var body:
                     some Coding & Parsing<Substring, [User], User.Failure>
                         & Serializing<[User], String, User.Failure>
                 {
@@ -103,14 +103,14 @@ extension User {
                 }
             }
         }
-        public func records(_ input: inout Substring) throws(User.Failure) -> [User] {
+        func records(_ input: inout Substring) throws(User.Failure) -> [User] {
             try User.Records().parse(&input)
         }
 
         @available(*, deprecated, renamed: "User.Records")
-        public typealias UserRecords = User.Records
+        typealias UserRecords = User.Records
     #endif
 #endif
 
 @available(*, deprecated, renamed: "User.Failure")
-public typealias RecordFailure = User.Failure
+typealias RecordFailure = User.Failure
