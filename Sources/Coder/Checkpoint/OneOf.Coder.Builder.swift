@@ -3,22 +3,22 @@
     public import Parser
     import Serializer
 
-    extension OneOf.Coder {
+    extension Parser.Choice.Coder {
 
         @resultBuilder
         public struct Builder<
-            Input: Restorable & ~Copyable & ~Escapable,
+            Input: Checkpoint.`Protocol` & ~Copyable & ~Escapable,
             Output: ~Copyable & Escapable,
-            Buffer: Restorable & ~Copyable & ~Escapable,
+            Buffer: Checkpoint.`Protocol` & ~Copyable & ~Escapable,
             Failure: Swift::Error & Equatable
         > {}
     }
 
-    extension OneOf.Coder.Builder
+    extension Parser.Choice.Coder.Builder
     where
-        Input: Restorable & ~Copyable & ~Escapable,
+        Input: Checkpoint.`Protocol` & ~Copyable & ~Escapable,
         Output: ~Copyable & Escapable,
-        Buffer: Restorable & ~Copyable & ~Escapable
+        Buffer: Checkpoint.`Protocol` & ~Copyable & ~Escapable
     {
 
         @inlinable
@@ -40,7 +40,7 @@
         @inlinable
         public static func buildPartialBlock<C: Coding>(
             first: C
-        ) -> OneOf.Coder.Deferred<C>
+        ) -> Parser.Choice.Coder.Deferred<C>
         where
             C.Input == Input,
             C.Output == Output,
@@ -55,9 +55,9 @@
 
         @inlinable
         public static func buildPartialBlock<Accumulated: Coding, Next: Coding>(
-            accumulated: OneOf.Coder.Deferred<Accumulated>,
+            accumulated: Parser.Choice.Coder.Deferred<Accumulated>,
             next: Next
-        ) -> OneOf.Coder.Deferred<OneOf.Coder.Two<Accumulated, Next>>
+        ) -> Parser.Choice.Coder.Deferred<Parser.Choice.Coder.Two<Accumulated, Next>>
         where
             Accumulated.Input == Input,
             Accumulated.Output == Output,
@@ -74,7 +74,7 @@
             Next.Output: ~Copyable & Escapable,
             Next.Buffer: ~Copyable & ~Escapable
         {
-            .init { absent in OneOf.Coder.Two(accumulated(absent: absent), next, absent: absent) }
+            .init { absent in Parser.Choice.Coder.Two(accumulated(absent: absent), next, absent: absent) }
         }
     }
 

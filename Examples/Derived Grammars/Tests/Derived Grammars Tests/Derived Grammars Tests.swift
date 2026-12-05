@@ -1,5 +1,5 @@
 import Derived_Grammars
-import Prism_Macro
+import Optic_Prism_Macro
 import Testing
 
 @Test

@@ -12,7 +12,7 @@
         @Test
         func `an array coder serializes by appending`() throws(any Swift::Error) {
             var buffer = ""
-            First.Coder.Literal<Characters, String>(["i", "d", "="]).serialize(
+            Parser.First.Coder.Literal<Characters, String>(["i", "d", "="]).serialize(
                 (),
                 into: &buffer
             )
@@ -21,7 +21,7 @@
 
         @Test
         func `an array coder round-trips as a void coder`() throws(any Swift::Error) {
-            let coder = First.Coder.Literal<Characters, String>(["i", "d", "="])
+            let coder = Parser.First.Coder.Literal<Characters, String>(["i", "d", "="])
             var buffer = ""
             coder.serialize((), into: &buffer)
             var cursor = Characters(buffer)
@@ -45,7 +45,7 @@
             var cursor = Characters("(tag")
             #expect(
                 throws: Either<
-                    Parser::ConsumingLiteral<Characters>.Error,
+                    Parser.Literal<Characters>.Error,
                     Mismatch
                 >.left(.mismatch)
             ) {
@@ -97,19 +97,19 @@
     }
 
     private struct Tagged: Coding {
-        typealias Failure = Either<Parser::ConsumingLiteral<Characters>.Error, Mismatch>
+        typealias Failure = Either<Parser.Literal<Characters>.Error, Mismatch>
 
         @Coder::Builder<Characters, String>
         var body:
             some Coding
                 & Parsing<
-                    Characters, String, Either<Parser::ConsumingLiteral<Characters>.Error, Mismatch>
+                    Characters, String, Either<Parser.Literal<Characters>.Error, Mismatch>
                 >
                 & Serializing<
-                    String, String, Either<Parser::ConsumingLiteral<Characters>.Error, Mismatch>
+                    String, String, Either<Parser.Literal<Characters>.Error, Mismatch>
                 >
         {
-            First.Coder.Literal<Characters, String>(["<"])
+            Parser.First.Coder.Literal<Characters, String>(["<"])
             Constant("tag")
         }
     }
@@ -124,17 +124,17 @@
 
     extension Label {
         struct Coder: Coding {
-            typealias Failure = Either<Parser::ConsumingLiteral<Characters>.Error, Mismatch>
+            typealias Failure = Either<Parser.Literal<Characters>.Error, Mismatch>
 
             @Coder::Builder<Characters, String>
             var body:
                 some Coding
                     & Parsing<
                         Characters, Label,
-                        Either<Parser::ConsumingLiteral<Characters>.Error, Mismatch>
+                        Either<Parser.Literal<Characters>.Error, Mismatch>
                     >
                     & Serializing<
-                        Label, String, Either<Parser::ConsumingLiteral<Characters>.Error, Mismatch>
+                        Label, String, Either<Parser.Literal<Characters>.Error, Mismatch>
                     >
             {
                 Tagged().map(to: { Label($0) }, from: { $0.text })

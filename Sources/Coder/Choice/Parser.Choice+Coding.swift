@@ -3,13 +3,13 @@
     import Serializer
     public import Checkpoint
 
-    extension Parser::OneOf.Two: @retroactive Serializing, Coding
+    extension Parser.Choice.Two: @retroactive Serializing, Coding
     where
         P0: Coding,
         P1: Coding,
         P0.Buffer == P1.Buffer,
         P0.Buffer: RangeReplaceableCollection,
-        P0.Input: Restorable & ~Copyable & ~Escapable,
+        P0.Input: Checkpoint.`Protocol` & ~Copyable & ~Escapable,
         P1.Input: ~Copyable & ~Escapable,
         P0.Output: ~Copyable & Escapable,
         P1.Output: ~Copyable & Escapable
@@ -28,7 +28,7 @@
                 buffer.append(contentsOf: staged)
                 return
             } catch {
-                guard serializationRejectFirst(error) else {
+                guard rejection.serialization.first(error) else {
                     buffer.append(contentsOf: staged)
                     throw .first(error)
                 }
@@ -39,7 +39,7 @@
                 try p1.serialize(output, into: &staged)
                 buffer.append(contentsOf: staged)
             } catch {
-                guard serializationRejectSecond(error) else {
+                guard rejection.serialization.second(error) else {
                     buffer.append(contentsOf: staged)
                     throw .second(error)
                 }
@@ -48,10 +48,10 @@
         }
     }
 
-    extension Parser::Optionally: @retroactive Serializing, Coding
+    extension Parser.Optionally: @retroactive Serializing, Coding
     where
         Wrapped: Coding,
-        Wrapped.Input: Restorable & ~Copyable & ~Escapable,
+        Wrapped.Input: Checkpoint.`Protocol` & ~Copyable & ~Escapable,
         Wrapped.Output: ~Copyable & Escapable,
         Wrapped.Buffer: ~Copyable & ~Escapable
     {

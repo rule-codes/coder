@@ -12,14 +12,14 @@
         @Test
         func `Element serializes the given element`() {
             var buffer = "a"
-            First.Coder.Element<Characters, String>().serialize("b", into: &buffer)
+            Parser.First.Coder.Element<Characters, String>().serialize("b", into: &buffer)
             #expect(buffer == "ab")
         }
 
         @Test
         func `Element parses the first element`() throws(any Swift::Error) {
             var input = Characters("ab")
-            #expect(try First.Coder.Element<Characters, String>().parse(&input) == "a")
+            #expect(try Parser.First.Coder.Element<Characters, String>().parse(&input) == "a")
             #expect(input.remainder == "b")
         }
 
@@ -27,11 +27,11 @@
         func `Where refuses to serialize an element its predicate rejects`() {
             var buffer = ""
             #expect(
-                throws: First.Coder.Where<Characters, String>.Failure.right(
+                throws: Parser.First.Coder.Where<Characters, String>.Failure.right(
                     .predicateFailed(expected: "letter")
                 )
             ) {
-                try First.Coder.Where<Characters, String>(expected: "letter", \.isLetter)
+                try Parser.First.Coder.Where<Characters, String>(expected: "letter", \.isLetter)
                     .serialize("1", into: &buffer)
             }
             #expect(buffer.isEmpty)
@@ -77,8 +77,8 @@
 
     extension Framed {
         typealias Failure = Either<
-            Either<Parser::ConsumingLiteral<Characters>.Error, Parser::EndOfInput.Error>,
-            Parser::ConsumingLiteral<Characters>.Error
+            Either<Parser.Literal<Characters>.Error, Parser.First.Error>,
+            Parser.Literal<Characters>.Error
         >
 
         @Coder::Builder<Characters, String>
@@ -86,9 +86,9 @@
             some Coding & Parsing<Characters, Character, Failure>
                 & Serializing<Character, String, Failure>
         {
-            First.Coder.Literal<Characters, String>(["["])
-            First.Coder.Element()
-            First.Coder.Literal<Characters, String>(["]"])
+            Parser.First.Coder.Literal<Characters, String>(["["])
+            Parser.First.Coder.Element()
+            Parser.First.Coder.Literal<Characters, String>(["]"])
         }
     }
 #endif

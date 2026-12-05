@@ -3,7 +3,7 @@
     public import Parser
     import Serializer
 
-    extension OneOf.Coder {
+    extension Parser.Choice.Coder {
 
         public struct Two<P0: Coding & ~Copyable, P1: Coding & ~Copyable>: Coding, ~Copyable
         where
@@ -11,11 +11,11 @@
             P0.Output == P1.Output,
             P0.Buffer == P1.Buffer,
             P0.Failure == P1.Failure,
-            P0.Input: Restorable & ~Copyable & ~Escapable,
+            P0.Input: Checkpoint.`Protocol` & ~Copyable & ~Escapable,
             P1.Input: ~Copyable & ~Escapable,
             P0.Output: ~Copyable & Escapable,
             P1.Output: ~Copyable & Escapable,
-            P0.Buffer: Restorable & ~Copyable & ~Escapable,
+            P0.Buffer: Checkpoint.`Protocol` & ~Copyable & ~Escapable,
             P1.Buffer: ~Copyable & ~Escapable,
             P0.Failure: Equatable
         {
@@ -78,15 +78,15 @@
         }
     }
 
-    extension OneOf.Coder.Two: Copyable
+    extension Parser.Choice.Coder.Two: Copyable
     where
         P0: Coding & Copyable,
         P1: Coding & Copyable,
-        P0.Input: Restorable & ~Copyable & ~Escapable,
+        P0.Input: Checkpoint.`Protocol` & ~Copyable & ~Escapable,
         P1.Input: ~Copyable & ~Escapable,
         P0.Output: ~Copyable & Escapable,
         P1.Output: ~Copyable & Escapable,
-        P0.Buffer: Restorable & ~Copyable & ~Escapable,
+        P0.Buffer: Checkpoint.`Protocol` & ~Copyable & ~Escapable,
         P1.Buffer: ~Copyable & ~Escapable
     {}
 #endif

@@ -3,12 +3,12 @@
     public import Parser
     import Serializer
 
-    extension OneOf.Coder {
+    extension Parser.Choice.Coder {
 
         public struct Sequence<
-            Input: Restorable & ~Copyable & ~Escapable,
+            Input: Checkpoint.`Protocol` & ~Copyable & ~Escapable,
             Output: ~Copyable & Escapable,
-            Buffer: Restorable & ~Copyable & ~Escapable,
+            Buffer: Checkpoint.`Protocol` & ~Copyable & ~Escapable,
             Failure: Swift::Error & Equatable,
             Body: Coding
         >: Coding
@@ -26,7 +26,7 @@
             @inlinable
             public init(
                 absent: Failure,
-                @OneOf.Coder.Builder<Input, Output, Buffer, Failure> _ build: () -> OneOf.Coder.Deferred<Body>
+                @Parser.Choice.Coder.Builder<Input, Output, Buffer, Failure> _ build: () -> Parser.Choice.Coder.Deferred<Body>
             ) {
                 self.absent = absent
                 self.body = build()(absent: absent)
@@ -34,7 +34,7 @@
         }
     }
 
-    extension OneOf.Coder.Sequence
+    extension Parser.Choice.Coder.Sequence
     where Input: ~Copyable & ~Escapable, Output: ~Copyable, Buffer: ~Copyable & ~Escapable {
         @inlinable
         public borrowing func parse(_ input: inout Input) throws(Failure) -> Output {

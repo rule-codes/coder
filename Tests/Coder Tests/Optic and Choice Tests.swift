@@ -67,7 +67,7 @@
             some Coding & Parsing<Substring, Node, Failure>
                 & Serializing<Node, Substring, Failure>
         {
-            return OneOf.Coder.Sequence(absent: Failure.absent) {
+            return Parser.Choice.Coder.Sequence(absent: Failure.absent) {
                 Optic.Case.Coder(leaf, absent: Failure.absent) {
                     marker("@")
                     marker("leaf:")
@@ -131,7 +131,7 @@
                     throw .absent
                 }
             )
-            let choice = OneOf.Coder.Sequence(absent: Failure.absent) {
+            let choice = Parser.Choice.Coder.Sequence(absent: Failure.absent) {
                 rejecting
                 rejecting
             }

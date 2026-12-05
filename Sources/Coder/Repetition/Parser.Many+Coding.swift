@@ -3,9 +3,9 @@
     import Serializer
     public import Checkpoint
 
-    extension Parser::Many: @retroactive Serializing, Coding
+    extension Parser.Many: @retroactive Serializing, Coding
     where
-        Source: Restorable & ~Copyable & ~Escapable,
+        Source: Checkpoint.`Protocol` & ~Copyable & ~Escapable,
         Element: Coding,
         Element.Input: ~Copyable & ~Escapable,
         Element.Buffer: ~Copyable & ~Escapable
@@ -31,9 +31,9 @@
         }
     }
 
-    extension Parser::Many.Separated: @retroactive Serializing, Coding
+    extension Parser.Many.Separated: @retroactive Serializing, Coding
     where
-        Source: Restorable & ~Copyable & ~Escapable,
+        Source: Checkpoint.`Protocol` & ~Copyable & ~Escapable,
         Element: Coding,
         Separator: Coding,
         Separator.Output == Void,

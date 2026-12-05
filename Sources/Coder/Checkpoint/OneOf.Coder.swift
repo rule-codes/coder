@@ -1,7 +1,7 @@
 #if Checkpoint
     public import Parser
 
-    extension OneOf {
+    extension Parser.Choice {
 
         public enum Coder {}
     }

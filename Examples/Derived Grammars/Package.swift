@@ -21,8 +21,8 @@ let package = Package(
             name: "Derived Grammars",
             dependencies: [
                 .product(name: "Coder", package: "coder"),
-                .product(name: "Isomorphism Macro", package: "optic"),
-                .product(name: "Prism Macro", package: "optic"),
+                .product(name: "Optic Isomorphism Macro", package: "optic"),
+                .product(name: "Optic Prism Macro", package: "optic"),
             ]
         ),
         .executableTarget(
@@ -33,7 +33,7 @@ let package = Package(
             name: "Derived Grammars Tests",
             dependencies: [
                 .target(name: "Derived Grammars"),
-                .product(name: "Prism Macro", package: "optic"),
+                .product(name: "Optic Prism Macro", package: "optic"),
             ]
         ),
     ],

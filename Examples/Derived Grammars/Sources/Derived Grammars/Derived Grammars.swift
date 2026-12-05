@@ -1,6 +1,6 @@
 public import Coder
-public import Isomorphism_Macro
-public import Prism_Macro
+public import Optic_Isomorphism_Macro
+public import Optic_Prism_Macro
 
 public enum GrammarFailure: Error, Equatable {
     case rejected

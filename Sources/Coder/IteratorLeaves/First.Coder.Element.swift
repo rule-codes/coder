@@ -3,7 +3,7 @@
     public import Parser
     import Serializer
 
-    extension First.Coder {
+    extension Parser.First.Coder {
 
         public struct Element<
             Input: Iterator.`Protocol` & ~Copyable & ~Escapable,
@@ -18,14 +18,14 @@
             public typealias Buffer = OutputBuffer
             public typealias Output = Input.Element
 
-            public typealias Failure = Parser::EndOfInput.Error
+            public typealias Failure = Parser.First.Error
 
             @inlinable
             public init() {}
 
             @inlinable
             public borrowing func parse(_ input: inout Input) throws(Failure) -> Input.Element {
-                try Parser::First.Element<Input>().parse(&input)
+                try Parser.First.Element<Input>().parse(&input)
             }
 
             @inlinable

@@ -1,7 +1,7 @@
 #if IteratorLeaves
     public import Parser
 
-    extension First {
+    extension Parser.First {
 
         public enum Coder {}
     }

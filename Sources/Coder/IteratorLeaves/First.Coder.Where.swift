@@ -4,7 +4,7 @@
     public import Parser
     import Serializer
 
-    extension First.Coder {
+    extension Parser.First.Coder {
 
         public struct Where<
             Input: Iterator.`Protocol` & ~Copyable & ~Escapable,
@@ -19,7 +19,7 @@
             public typealias Output = Input.Element
 
             public typealias Failure = Either<
-                Parser::EndOfInput.Error, Parser::First.Where<Input>.Error
+                Parser.First.Error, Parser.First.Where<Input>.Error
             >
 
             @usableFromInline
@@ -39,7 +39,7 @@
 
             @inlinable
             public borrowing func parse(_ input: inout Input) throws(Failure) -> Input.Element {
-                try Parser::First.Where<Input>(expected: expected, predicate).parse(&input)
+                try Parser.First.Where<Input>(expected: expected, predicate).parse(&input)
             }
 
             @inlinable

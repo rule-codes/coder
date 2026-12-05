@@ -7,7 +7,7 @@
     where
         Bounds: Cardinal.Range,
         Operation: Coding & ~Copyable,
-        Operation.Input: Restorable & ~Copyable & ~Escapable,
+        Operation.Input: Checkpoint.`Protocol` & ~Copyable & ~Escapable,
         Operation.Input.Checkpoint: Equatable,
         Operation.Output: Copyable & Escapable,
         Operation.Buffer: ~Copyable & ~Escapable
@@ -50,7 +50,7 @@
                 }
                 var output: Output = []
                 var count = Cardinal.zero
-                while wrapped.bounds.permitsAnother(after: count) {
+                while wrapped.bounds.continues(after: count) {
                     let checkpoint = input.checkpoint
                     guard count.rawValue != UInt.max else { throw failure(.countOverflow) }
                     let value: Operation.Output
@@ -91,7 +91,7 @@
                 }
                 let count = Cardinal(UInt(output.count))
                 guard wrapped.bounds.contains(count) else {
-                    if wrapped.bounds.permitsAnother(after: count) {
+                    if wrapped.bounds.continues(after: count) {
                         throw failure(.insufficient(actual: count))
                     }
                     throw failure(.excessive(actual: count))
@@ -137,7 +137,7 @@
         Bounds: Cardinal.Range,
         Operation: Coding
             & Copyable,
-        Operation.Input: Restorable & ~Copyable & ~Escapable,
+        Operation.Input: Checkpoint.`Protocol` & ~Copyable & ~Escapable,
         Operation.Input.Checkpoint: Equatable,
         Operation.Output: Copyable & Escapable,
         Operation.Buffer: ~Copyable & ~Escapable,
