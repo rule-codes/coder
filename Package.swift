@@ -54,6 +54,7 @@ let package = Package(
         ),
     ],
     dependencies: [
+        .package(url: "https://github.com/rule-codes/diagnostic", branch: "main"),
         .package(url: "https://github.com/rule-codes/always", branch: "main"),
         .package(url: "https://github.com/rule-codes/binary", branch: "main"),
         .package(url: "https://github.com/rule-codes/repetition", branch: "main"),
@@ -150,7 +151,9 @@ let package = Package(
                 .target(name: "Coder"),
                 .product(name: "Byte", package: "byte"),
                 .product(name: "Cardinal", package: "cardinal"),
-            ]
+                .product(name: "Diagnostic Test Support", package: "diagnostic"),
+            ],
+            resources: [.copy("Fixtures")]
         ),
         .testTarget(
             name: "Absorbed swift-byte-coder Byte Coder Tests",
