@@ -26,7 +26,6 @@
 /Tests/**
 !/Tests/**/
 !/Tests/**/*.swift
-!/Tests/**/*.py
 /Examples/**
 !/Examples/**/
 !/Examples/**/*.swift
