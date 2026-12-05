@@ -147,20 +147,10 @@ let package = Package(
         .testTarget(
             name: "Coder Tests",
             dependencies: [
-                .target(name: "Coder"), .target(name: "User Records Model"),
+                .target(name: "Coder"),
                 .product(name: "Byte", package: "byte"),
                 .product(name: "Cardinal", package: "cardinal"),
             ]
-        ),
-        .target(
-            name: "User Records Model",
-            dependencies: [.target(name: "Coder")],
-            path: "Examples/User Records/Model"
-        ),
-        .executableTarget(
-            name: "User Records Example",
-            dependencies: [.target(name: "User Records Model")],
-            path: "Examples/User Records/Executable"
         ),
         .testTarget(
             name: "Absorbed swift-byte-coder Byte Coder Tests",

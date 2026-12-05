@@ -1,4 +1,4 @@
-@_exported public import Coder
+import Coder
 
 public struct User: Equatable, Sendable {
     public let name: String
