@@ -25,7 +25,7 @@
     }
 
     extension ConditionalBranch {
-        @Coder::Builder<Substring, String>
+        @Coder::Coder.Builder<Substring, String>
         var body:
             some Coding
                 & Parsing<Substring, Character, Either<ChosenFailure, ChosenFailure>>

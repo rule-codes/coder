@@ -91,7 +91,7 @@
             #expect(input == "tail")
         }
         @Test func `zero width element is rejected instead of looping`() {
-            let zero = Coder<Substring, Int, String, Failure>(
+            let zero = Coder.Witness<Substring, Int, String, Failure>(
                 parse: { _ throws(Failure) in 0 },
                 serialize: { _, _ throws(Failure) in }
             )

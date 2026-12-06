@@ -85,7 +85,7 @@
     extension Conditional {
         typealias Failure = Either<Mismatch, Swift::Optional<Digit>.Coder.Error>
 
-        @Coder::Builder<Substring, Substring>
+        @Coder::Coder.Builder<Substring, Substring>
         var body:
             some Coding
                 & Parsing<

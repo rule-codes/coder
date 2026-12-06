@@ -3,7 +3,7 @@
     public import Parser
     import Serializer
 
-    extension Parser.First.Coder {
+    extension Coder.First {
 
         /// Matches `elements` in order when it parses, and appends them when it serializes.
         public struct Literal<
@@ -20,7 +20,7 @@
         }
     }
 
-    extension Parser.First.Coder.Literal
+    extension Coder.First.Literal
     where
         Input: ~Copyable & ~Escapable
     {

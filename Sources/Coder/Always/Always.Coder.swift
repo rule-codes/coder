@@ -26,7 +26,7 @@
         public borrowing func serialize(_ output: Void, into buffer: inout Buffer) {}
     }
 
-    extension Builder
+    extension Coder::Coder.Builder
     where Input: ~Copyable & ~Escapable, Buffer: ~Copyable & ~Escapable {
         public static func buildExpression(
             _ unit: Always<Void>

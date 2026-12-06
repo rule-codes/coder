@@ -71,7 +71,7 @@ import Testing
                 some Coding & Parsing<Request, CreateUser, Failure>
                     & Serializing<CreateUser, Request, Failure>
             {
-                return Coder(
+                return Coder.Witness(
                     { user throws(Failure) in CreateUser(user: user) },
                     from: { route throws(Failure) in route.user },
                     content: {
@@ -168,8 +168,8 @@ private enum PercentExample {
         }
     }
 
-    static var coder: Coder<ArraySlice<UInt8>, UInt8, [UInt8], Failure> {
-        Coder(
+    static var coder: Coder.Witness<ArraySlice<UInt8>, UInt8, [UInt8], Failure> {
+        Coder.Witness(
             parse: { input throws(Failure) in
 
                 var remaining = input

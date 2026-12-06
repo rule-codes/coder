@@ -12,7 +12,7 @@
         @Test
         func `an array coder serializes by appending`() throws(any Swift::Error) {
             var buffer = ""
-            Parser.First.Coder.Literal<Characters, String>(["i", "d", "="]).serialize(
+            Coder.First.Literal<Characters, String>(["i", "d", "="]).serialize(
                 (),
                 into: &buffer
             )
@@ -21,7 +21,7 @@
 
         @Test
         func `an array coder round-trips as a void coder`() throws(any Swift::Error) {
-            let coder = Parser.First.Coder.Literal<Characters, String>(["i", "d", "="])
+            let coder = Coder.First.Literal<Characters, String>(["i", "d", "="])
             var buffer = ""
             coder.serialize((), into: &buffer)
             var cursor = Characters(buffer)
@@ -99,7 +99,7 @@
     private struct Tagged: Coding {
         typealias Failure = Either<Parser.Literal<Characters>.Error, Mismatch>
 
-        @Coder::Builder<Characters, String>
+        @Coder::Coder.Builder<Characters, String>
         var body:
             some Coding
                 & Parsing<
@@ -109,7 +109,7 @@
                     String, String, Either<Parser.Literal<Characters>.Error, Mismatch>
                 >
         {
-            Parser.First.Coder.Literal<Characters, String>(["<"])
+            Coder.First.Literal<Characters, String>(["<"])
             Constant("tag")
         }
     }
@@ -126,7 +126,7 @@
         struct Coder: Coding {
             typealias Failure = Either<Parser.Literal<Characters>.Error, Mismatch>
 
-            @Coder::Builder<Characters, String>
+            @Coder::Coder.Builder<Characters, String>
             var body:
                 some Coding
                     & Parsing<

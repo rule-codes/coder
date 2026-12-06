@@ -1,7 +1,9 @@
-@resultBuilder
-public struct Builder<Input: ~Copyable & ~Escapable, Buffer: ~Copyable & ~Escapable> {}
+extension Coder {
+    @resultBuilder
+    public struct Builder<Input: ~Copyable & ~Escapable, Buffer: ~Copyable & ~Escapable> {}
+}
 
-extension Builder where Input: ~Copyable & ~Escapable, Buffer: ~Copyable & ~Escapable {
+extension Coder.Builder where Input: ~Copyable & ~Escapable, Buffer: ~Copyable & ~Escapable {
     @inlinable public static func buildExpression<C: Coding & ~Copyable>(_ coder: consuming C) -> C
     where
         C.Input == Input,
@@ -31,7 +33,7 @@ extension Builder where Input: ~Copyable & ~Escapable, Buffer: ~Copyable & ~Esca
 #if Either
     public import Either
 
-    extension Builder
+    extension Coder.Builder
     where Input: ~Copyable & ~Escapable, Buffer: ~Copyable & ~Escapable {
         @inlinable
         public static func buildExpression<L: Coding & ~Copyable, R: Coding & ~Copyable>(
@@ -103,7 +105,7 @@ extension Builder where Input: ~Copyable & ~Escapable, Buffer: ~Copyable & ~Esca
 #endif
 
 #if Either
-    extension Builder
+    extension Coder.Builder
     where Input: ~Copyable & ~Escapable, Buffer: ~Copyable & ~Escapable {
         @inlinable public static func buildOptional<C: Coding>(
             _ coder: C?
@@ -120,7 +122,7 @@ extension Builder where Input: ~Copyable & ~Escapable, Buffer: ~Copyable & ~Esca
 
 #if Pair
     public import Pair
-    extension Builder
+    extension Coder.Builder
     where Input: ~Copyable & ~Escapable, Buffer: ~Copyable & ~Escapable {
         @inlinable
         public static func buildPartialBlock<A: Coding & ~Copyable, N: Coding & ~Copyable>(
@@ -188,7 +190,7 @@ extension Builder where Input: ~Copyable & ~Escapable, Buffer: ~Copyable & ~Esca
 
 #if Skip
     public import Skip
-    extension Builder
+    extension Coder.Builder
     where Input: ~Copyable & ~Escapable, Buffer: ~Copyable & ~Escapable {
         @inlinable
         public static func buildPartialBlock<A: Coding & ~Copyable, N: Coding & ~Copyable>(
@@ -391,7 +393,7 @@ extension Builder where Input: ~Copyable & ~Escapable, Buffer: ~Copyable & ~Esca
 #if Pair
     public import Pair
     public import Either
-    extension Builder
+    extension Coder.Builder
     where Input: ~Copyable & ~Escapable, Buffer: ~Copyable & ~Escapable {
         @inlinable
         public static func buildPartialBlock<A: Coding & ~Copyable, N: Coding & ~Copyable>(
@@ -438,7 +440,7 @@ extension Builder where Input: ~Copyable & ~Escapable, Buffer: ~Copyable & ~Esca
 #if Skip
     public import Skip
     public import Either
-    extension Builder
+    extension Coder.Builder
     where Input: ~Copyable & ~Escapable, Buffer: ~Copyable & ~Escapable {
         @inlinable
         public static func buildPartialBlock<A: Coding & ~Copyable, N: Coding & ~Copyable>(

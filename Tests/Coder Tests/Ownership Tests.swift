@@ -24,7 +24,7 @@ extension LinearCoder {
 
 @Suite struct `Ownership Tests` {
     @Test func `direct coder borrows noncopyable output`() {
-        let coder = Coder<ArraySlice<UInt8>, LinearValue, [UInt8], Never>(
+        let coder = Coder.Witness<ArraySlice<UInt8>, LinearValue, [UInt8], Never>(
             parse: { input in LinearValue(value: input.removeFirst()) },
             serialize: { value, output in output.append(value.value) }
         )
@@ -37,7 +37,7 @@ extension LinearCoder {
     }
 
     @Test func `direct coder supports scoped input and output`() {
-        let coder = Coder<Span<UInt8>, Span<UInt8>, [UInt8], Never>(
+        let coder = Coder.Witness<Span<UInt8>, Span<UInt8>, [UInt8], Never>(
             parse: { input in input },
             serialize: { value, output in
                 for byte in value { output.append(byte) }
@@ -171,7 +171,7 @@ extension LinearCoder {
         @Test func `direct alternative retains two noncopyable branches`() throws {
             let counter = Destructions()
             func scope() throws {
-                let choice = Parser.Choice.Coder.Two(
+                let choice = Coder.Choice.Two(
                     OwnedChoice(resource: Resource(counter: counter), byte: 1),
                     OwnedChoice(resource: Resource(counter: counter), byte: 2),
                     absent: .absent

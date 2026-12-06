@@ -35,7 +35,7 @@
                 _ prism: Optic::Optic<Source, Source, Focus, Focus>.Prism,
                 _ fold: Optic::Optic<Source, Source, Focus, Focus>.Fold,
                 absent: Content.Failure,
-                @Coder::Builder<Input, Buffer> content: () -> Content
+                @Coder::Coder.Builder<Input, Buffer> content: () -> Content
             ) where Content.Buffer == Buffer {
                 self.prism = prism
                 self.fold = fold
@@ -58,7 +58,7 @@
         public init<Buffer: ~Copyable & ~Escapable>(
             _ prism: Optic::Optic<Source, Source, Focus, Focus>.Prism,
             absent: Content.Failure,
-            @Coder::Builder<Input, Buffer> content: () -> Content
+            @Coder::Coder.Builder<Input, Buffer> content: () -> Content
         ) where Content.Buffer == Buffer {
             self.init(prism, .init(prism), absent: absent, content: content)
         }

@@ -27,11 +27,11 @@
     }
     @Suite struct `Failure Tests` {
         @Test func `mixed never pairs keep only the possible failure`() throws {
-            let first = Coder {
+            let first = Coder.Witness {
                 InfallibleValue()
                 FallibleValue()
             }
-            let second = Coder {
+            let second = Coder.Witness {
                 FallibleValue()
                 InfallibleValue()
             }
@@ -45,31 +45,31 @@
         }
         @Test func `unit and fallible value keep exact failure`() {
             requireFailure(
-                Coder(Substring.self, String.self) {
+                Coder.Witness(Substring.self, String.self) {
                     Always(())
                     FallibleValue()
                     Always(())
                 }
             )
             requireFailure(
-                Coder(Substring.self, String.self) {
+                Coder.Witness(Substring.self, String.self) {
                     Always(())
                     FallibleMarker()
                 }
             )
             requireFailure(
-                Coder(Substring.self, String.self) {
+                Coder.Witness(Substring.self, String.self) {
                     FallibleMarker()
                     Always(())
                 }
             )
         }
         @Test func `all infallible composition remains nonthrowing`() {
-            let pair = Coder {
+            let pair = Coder.Witness {
                 InfallibleValue()
                 InfallibleValue()
             }
-            let units = Coder(Substring.self, String.self) {
+            let units = Coder.Witness(Substring.self, String.self) {
                 Always(())
                 InfallibleValue()
                 Always(())

@@ -3,7 +3,7 @@
     public import Parser
     import Serializer
 
-    extension Parser.Choice.Coder {
+    extension Coder.Choice {
 
         @resultBuilder
         public struct Builder<
@@ -14,7 +14,7 @@
         > {}
     }
 
-    extension Parser.Choice.Coder.Builder
+    extension Coder.Choice.Builder
     where
         Input: Checkpoint.`Protocol` & ~Copyable & ~Escapable,
         Output: ~Copyable & Escapable,
@@ -40,7 +40,7 @@
         @inlinable
         public static func buildPartialBlock<C: Coding>(
             first: C
-        ) -> Parser.Choice.Coder.Deferred<C>
+        ) -> Coder.Choice.Deferred<C>
         where
             C.Input == Input,
             C.Output == Output,
@@ -55,9 +55,9 @@
 
         @inlinable
         public static func buildPartialBlock<Accumulated: Coding, Next: Coding>(
-            accumulated: Parser.Choice.Coder.Deferred<Accumulated>,
+            accumulated: Coder.Choice.Deferred<Accumulated>,
             next: Next
-        ) -> Parser.Choice.Coder.Deferred<Parser.Choice.Coder.Two<Accumulated, Next>>
+        ) -> Coder.Choice.Deferred<Coder.Choice.Two<Accumulated, Next>>
         where
             Accumulated.Input == Input,
             Accumulated.Output == Output,
@@ -74,7 +74,7 @@
             Next.Output: ~Copyable & Escapable,
             Next.Buffer: ~Copyable & ~Escapable
         {
-            .init { absent in Parser.Choice.Coder.Two(accumulated(absent: absent), next, absent: absent) }
+            .init { absent in Coder.Choice.Two(accumulated(absent: absent), next, absent: absent) }
         }
     }
 

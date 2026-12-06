@@ -41,11 +41,11 @@
 
         @Test
         func `Pair composition safely retains differently sized elements`() throws(any Swift::Error) {
-            let inner = Coder::Builder<Substring, Substring>.buildPartialBlock(
+            let inner = Coder::Coder.Builder<Substring, Substring>.buildPartialBlock(
                 accumulated: Wide(),
                 next: Narrow()
             )
-            let node = Coder::Builder<Substring, Substring>.buildPartialBlock(
+            let node = Coder::Coder.Builder<Substring, Substring>.buildPartialBlock(
                 accumulated: inner,
                 next: Wide()
             )
@@ -220,12 +220,12 @@
     private struct WitnessLeaf: Coding {
         typealias Failure = Mismatch
 
-        @Coder::Builder<Substring, Substring>
+        @Coder::Coder.Builder<Substring, Substring>
         var body:
             some Coding & Parsing<Substring, Character, Mismatch>
                 & Serializing<Character, Substring, Mismatch>
         {
-            Coder::Coder<Substring, Character, Substring, Mismatch>(
+            Coder::Coder.Witness<Substring, Character, Substring, Mismatch>(
                 parse: { input throws(Mismatch) in
                     guard let first = input.first else { throw .mismatch }
                     input = input.dropFirst()
@@ -253,7 +253,7 @@
     private struct LeadingMarker: Coding {
         typealias Failure = Mismatch
 
-        @Coder::Builder<Substring, Substring>
+        @Coder::Coder.Builder<Substring, Substring>
         var body:
             some Coding & Parsing<Substring, String, Mismatch>
                 & Serializing<String, Substring, Mismatch>
@@ -266,7 +266,7 @@
     private struct TrailingMarker: Coding {
         typealias Failure = Mismatch
 
-        @Coder::Builder<Substring, Substring>
+        @Coder::Coder.Builder<Substring, Substring>
         var body:
             some Coding & Parsing<Substring, String, Mismatch>
                 & Serializing<String, Substring, Mismatch>
@@ -279,7 +279,7 @@
     private struct KeyValue: Coding {
         typealias Failure = Mismatch
 
-        @Coder::Builder<Substring, Substring>
+        @Coder::Coder.Builder<Substring, Substring>
         var body:
             some Coding & Parsing<Substring, Pair<String, String>, Mismatch>
                 & Serializing<Pair<String, String>, Substring, Mismatch>
@@ -325,12 +325,12 @@
     private struct Bracketed: Coding {
         typealias Failure = Mismatch
 
-        @Coder::Builder<Substring, Substring>
+        @Coder::Coder.Builder<Substring, Substring>
         var body:
             some Coding & Parsing<Substring, String, Mismatch>
                 & Serializing<String, Substring, Mismatch>
         {
-            Coder::Coder {
+            Coder::Coder.Witness {
                 Marker("<")
                 Constant("tag")
                 Marker(">")
@@ -341,12 +341,12 @@
     private struct NativelySequenced: Coding {
         typealias Failure = Mismatch
 
-        @Coder::Builder<Substring, Substring>
+        @Coder::Coder.Builder<Substring, Substring>
         var body:
             some Coding & Parsing<Substring, String, Mismatch>
                 & Serializing<String, Substring, Mismatch>
         {
-            Coder::Coder {
+            Coder::Coder.Witness {
                 Marker("<")
                 Constant("tag")
                 Marker(">")
@@ -357,7 +357,7 @@
     private struct Renamed: Coding {
         typealias Failure = Domain
 
-        @Coder::Builder<Substring, Substring>
+        @Coder::Coder.Builder<Substring, Substring>
         var body:
             some Coding & Parsing<Substring, String, Domain>
                 & Serializing<String, Substring, Domain>
@@ -374,12 +374,12 @@
         struct Coder: Coding {
             typealias Failure = Mismatch
 
-            @Coder::Builder<Substring, Substring>
+            @Coder::Coder.Builder<Substring, Substring>
             var body:
                 some Coding & Parsing<Substring, Boxed, Mismatch>
                     & Serializing<Boxed, Substring, Mismatch>
             {
-                Coder::Coder {
+                Coder::Coder.Witness {
                     Marker("(")
                     Digit()
                     Marker(")")
@@ -474,7 +474,7 @@
     private struct FramedDigit: Coding {
         typealias Failure = ByteMismatch
 
-        @Coder::Builder<Cursor, [UInt8]>
+        @Coder::Coder.Builder<Cursor, [UInt8]>
         var body:
             some Coding & Parsing<Cursor, UInt8, ByteMismatch>
                 & Serializing<UInt8, [UInt8], ByteMismatch>

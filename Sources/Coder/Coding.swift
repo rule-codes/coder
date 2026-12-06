@@ -3,7 +3,7 @@ public import Serializer
 
 public protocol Coding: Parsing, Serializing, ~Copyable
 where Input: ~Copyable & ~Escapable, Output: ~Copyable & ~Escapable, Buffer: ~Copyable & ~Escapable {
-    @Builder<Input, Buffer>
+    @Coder.Builder<Input, Buffer>
     var body: Body { borrowing get }
 }
 

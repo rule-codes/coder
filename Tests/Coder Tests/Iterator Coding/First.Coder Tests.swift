@@ -12,14 +12,14 @@
         @Test
         func `Element serializes the given element`() {
             var buffer = "a"
-            Parser.First.Coder.Element<Characters, String>().serialize("b", into: &buffer)
+            Coder.First.Element<Characters, String>().serialize("b", into: &buffer)
             #expect(buffer == "ab")
         }
 
         @Test
         func `Element parses the first element`() throws(any Swift::Error) {
             var input = Characters("ab")
-            #expect(try Parser.First.Coder.Element<Characters, String>().parse(&input) == "a")
+            #expect(try Coder.First.Element<Characters, String>().parse(&input) == "a")
             #expect(input.remainder == "b")
         }
 
@@ -27,11 +27,11 @@
         func `Where refuses to serialize an element its predicate rejects`() {
             var buffer = ""
             #expect(
-                throws: Parser.First.Coder.Where<Characters, String>.Failure.right(
+                throws: Coder.First.Where<Characters, String>.Failure.right(
                     .predicateFailed(expected: "letter")
                 )
             ) {
-                try Parser.First.Coder.Where<Characters, String>(expected: "letter", \.isLetter)
+                try Coder.First.Where<Characters, String>(expected: "letter", \.isLetter)
                     .serialize("1", into: &buffer)
             }
             #expect(buffer.isEmpty)
@@ -81,14 +81,14 @@
             Parser.Literal<Characters>.Error
         >
 
-        @Coder::Builder<Characters, String>
+        @Coder::Coder.Builder<Characters, String>
         var body:
             some Coding & Parsing<Characters, Character, Failure>
                 & Serializing<Character, String, Failure>
         {
-            Parser.First.Coder.Literal<Characters, String>(["["])
-            Parser.First.Coder.Element()
-            Parser.First.Coder.Literal<Characters, String>(["]"])
+            Coder.First.Literal<Characters, String>(["["])
+            Coder.First.Element()
+            Coder.First.Literal<Characters, String>(["]"])
         }
     }
 #endif

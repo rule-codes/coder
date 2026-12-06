@@ -26,8 +26,8 @@
                 extract: { if case .word(let value) = $0 { value } else { nil } }
             )
         }
-        static func marker(_ text: String) -> Coder<Substring, Void, Substring, Failure> {
-            Coder(
+        static func marker(_ text: String) -> Coder.Witness<Substring, Void, Substring, Failure> {
+            Coder.Witness(
                 parse: { input throws(Failure) in
                     guard input.hasPrefix(text) else { throw .absent }
                     input.removeFirst(text.count)
@@ -35,8 +35,8 @@
                 serialize: { _, buffer throws(Failure) in buffer.append(contentsOf: text) }
             )
         }
-        static var integer: Coder<Substring, Int, Substring, Failure> {
-            Coder<Substring, Int, Substring, Failure>(
+        static var integer: Coder.Witness<Substring, Int, Substring, Failure> {
+            Coder.Witness<Substring, Int, Substring, Failure>(
                 parse: { input throws(Failure) in
                     let digits = input.prefix { $0 >= "0" && $0 <= "9" }
                     guard !digits.isEmpty, let value = Int(digits) else { throw .malformed }
@@ -49,8 +49,8 @@
                 }
             )
         }
-        static var letters: Coder<Substring, String, Substring, Failure> {
-            Coder<Substring, String, Substring, Failure>(
+        static var letters: Coder.Witness<Substring, String, Substring, Failure> {
+            Coder.Witness<Substring, String, Substring, Failure>(
                 parse: { input throws(Failure) in
                     let token = input.prefix(while: \.isLetter)
                     guard !token.isEmpty else { throw .malformed }
@@ -67,7 +67,7 @@
             some Coding & Parsing<Substring, Node, Failure>
                 & Serializing<Node, Substring, Failure>
         {
-            return Parser.Choice.Coder.Sequence(absent: Failure.absent) {
+            return Coder.Choice.Sequence(absent: Failure.absent) {
                 Optic.Case.Coder(leaf, absent: Failure.absent) {
                     marker("@")
                     marker("leaf:")
@@ -121,7 +121,7 @@
             #expect(buffer == "@leaf:")
         }
         @Test func `all rejected printing restores even when arms wrote`() {
-            let rejecting = Coder<Substring, Int, Substring, Failure>(
+            let rejecting = Coder.Witness<Substring, Int, Substring, Failure>(
                 parse: { input throws(Failure) in
                     input.removeFirst()
                     throw .absent
@@ -131,7 +131,7 @@
                     throw .absent
                 }
             )
-            let choice = Parser.Choice.Coder.Sequence(absent: Failure.absent) {
+            let choice = Coder.Choice.Sequence(absent: Failure.absent) {
                 rejecting
                 rejecting
             }

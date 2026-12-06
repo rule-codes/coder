@@ -3,7 +3,7 @@
     public import Parser
     import Serializer
 
-    extension Parser.Choice.Coder {
+    extension Coder.Choice {
 
         public struct Two<P0: Coding & ~Copyable, P1: Coding & ~Copyable>: Coding, ~Copyable
         where
@@ -34,7 +34,7 @@
         }
     }
 
-    extension Parser.Choice.Coder.Two
+    extension Coder.Choice.Two
     where
         P0: ~Copyable,
         P1: ~Copyable,
@@ -89,7 +89,7 @@
         }
     }
 
-    extension Parser.Choice.Coder.Two: Copyable
+    extension Coder.Choice.Two: Copyable
     where
         P0: Coding & Copyable,
         P1: Coding & Copyable,

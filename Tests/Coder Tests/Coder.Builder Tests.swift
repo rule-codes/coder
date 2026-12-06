@@ -92,7 +92,7 @@
     extension Trailing {
         typealias Failure = Mismatch
 
-        @Coder::Builder<Substring, String>
+        @Coder::Coder.Builder<Substring, String>
         var body:
             some Coding & Parsing<Substring, String, Mismatch>
                 & Serializing<String, String, Mismatch>
@@ -107,7 +107,7 @@
     extension Pairing {
         typealias Failure = Mismatch
 
-        @Coder::Builder<Substring, String>
+        @Coder::Coder.Builder<Substring, String>
         var body:
             some Coding & Parsing<Substring, Pair<String, String>, Mismatch>
                 & Serializing<Pair<String, String>, String, Mismatch>

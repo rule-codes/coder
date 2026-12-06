@@ -3,7 +3,7 @@
     public import Parser
     import Serializer
 
-    extension Parser.First.Coder {
+    extension Coder.First {
 
         public struct Element<
             Input: Iterator.`Protocol` & ~Copyable & ~Escapable,
@@ -19,7 +19,7 @@
         }
     }
 
-    extension Parser.First.Coder.Element
+    extension Coder.First.Element
     where
         Input: ~Copyable & ~Escapable
     {

@@ -1,7 +1,7 @@
 #if Checkpoint
     public import Checkpoint
 
-    extension Parser.Choice.Coder {
+    extension Coder.Choice {
 
         public struct Optional<Content: Coding & ~Copyable>: Coding, ~Copyable
         where
@@ -18,7 +18,7 @@
         }
     }
 
-    extension Parser.Choice.Coder.Optional
+    extension Coder.Choice.Optional
     where
         Content: ~Copyable,
         Content.Input: ~Copyable & ~Escapable,
@@ -54,7 +54,7 @@
             }
         }
     }
-    extension Parser.Choice.Coder.Optional: Copyable
+    extension Coder.Choice.Optional: Copyable
     where
         Content: Coding & Copyable,
         Content.Input: Checkpoint.`Protocol` & ~Copyable & ~Escapable,
@@ -71,7 +71,7 @@
     {
         public consuming func optional(
             rejected: @escaping (Failure) -> Bool
-        ) -> Parser.Choice.Coder.Optional<Self> {
+        ) -> Coder.Choice.Optional<Self> {
             .init(self, rejected: rejected)
         }
     }

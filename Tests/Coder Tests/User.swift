@@ -19,12 +19,12 @@ extension User {
     extension User {
         struct Coder: Coding {
             init() {}
-            @Coder::Builder<Substring, String>
+            @Coder::Coder.Builder<Substring, String>
             var body:
                 some Coding & Parsing<Substring, User, User.Failure>
                     & Serializing<User, String, User.Failure>
             {
-                Coder::Coder(
+                Coder::Coder.Witness(
                     { (fields: consuming Pair<String, String>) throws(User.Failure) -> User in
                         guard let age = UInt8(fields.second), (0...130).contains(age) else {
                             throw .invalidAge(fields.second)
@@ -56,8 +56,8 @@ extension User {
         }
     }
 
-    private func literal(_ text: String) -> Coder<Substring, Void, String, User.Failure> {
-        Coder(
+    private func literal(_ text: String) -> Coder.Witness<Substring, Void, String, User.Failure> {
+        Coder.Witness(
             parse: { input throws(User.Failure) in
                 guard input.hasPrefix(text) else { throw .rejected }
                 input.removeFirst(text.count)
@@ -68,10 +68,12 @@ extension User {
 
     private func text(
         while accepts: @escaping (Character) -> Bool
-    ) -> Coder<
-        Substring, String, String, User.Failure
-    > {
-        Coder(
+    )
+        -> Coder.Witness<
+            Substring, String, String, User.Failure
+        >
+    {
+        Coder.Witness(
             parse: { input throws(User.Failure) in
                 let token = input.prefix(while: accepts)
                 guard !token.isEmpty else { throw .rejected }

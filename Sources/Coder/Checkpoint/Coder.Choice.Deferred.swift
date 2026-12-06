@@ -2,7 +2,7 @@
     public import Parser
     import Serializer
 
-    extension Parser.Choice.Coder {
+    extension Coder.Choice {
 
         public struct Deferred<Node: Coding>
         where
@@ -20,7 +20,7 @@
         }
     }
 
-    extension Parser.Choice.Coder.Deferred
+    extension Coder.Choice.Deferred
     where
         Node.Input: ~Copyable & ~Escapable,
         Node.Output: ~Copyable,

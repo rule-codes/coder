@@ -43,7 +43,7 @@
         public consuming func coder(
             rejected: @escaping (Operation.Failure) -> Bool,
             failure: @escaping (Repetition<Bounds, Operation>.Error) -> Operation.Failure
-        ) -> Coder<Coder::Coder<Operation.Input, Void, Operation.Buffer, Operation.Failure>> {
+        ) -> Coder<Coder::Coder.Witness<Operation.Input, Void, Operation.Buffer, Operation.Failure>> {
             .init(self, separator: nil, rejected: rejected, failure: failure)
         }
 

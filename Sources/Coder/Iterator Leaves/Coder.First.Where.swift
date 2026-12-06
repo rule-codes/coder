@@ -4,7 +4,7 @@
     public import Parser
     import Serializer
 
-    extension Parser.First.Coder {
+    extension Coder.First {
 
         public struct Where<
             Input: Iterator.`Protocol` & ~Copyable & ~Escapable,
@@ -32,7 +32,7 @@
         }
     }
 
-    extension Parser.First.Coder.Where
+    extension Coder.First.Where
     where
         Input: ~Copyable & ~Escapable
     {

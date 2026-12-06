@@ -3,7 +3,7 @@
     public import Parser
     import Serializer
 
-    extension Parser.Choice.Coder {
+    extension Coder.Choice {
 
         public struct Sequence<
             Input: Checkpoint.`Protocol` & ~Copyable & ~Escapable,
@@ -26,7 +26,7 @@
             @inlinable
             public init(
                 absent: Failure,
-                @Parser.Choice.Coder.Builder<Input, Output, Buffer, Failure> _ build: () -> Parser.Choice.Coder.Deferred<Body>
+                @Coder.Choice.Builder<Input, Output, Buffer, Failure> _ build: () -> Coder.Choice.Deferred<Body>
             ) {
                 self.absent = absent
                 self.body = build()(absent: absent)
@@ -34,7 +34,7 @@
         }
     }
 
-    extension Parser.Choice.Coder.Sequence
+    extension Coder.Choice.Sequence
     where Input: ~Copyable & ~Escapable, Output: ~Copyable, Buffer: ~Copyable & ~Escapable {
         @inlinable
         public borrowing func parse(_ input: inout Input) throws(Failure) -> Output {
