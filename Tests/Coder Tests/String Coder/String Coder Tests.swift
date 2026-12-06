@@ -3,7 +3,7 @@ import Coder
 import Testing
 
 @Suite
-struct `String Coder` {
+struct `String Tests` {
 
     @Test
     func `a string round trips through its UTF-8 bytes`() throws(any Swift::Error) {

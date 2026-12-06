@@ -73,12 +73,13 @@ import Testing
             {
                 return Coder(
                     { user throws(Failure) in CreateUser(user: user) },
-                    from: { route throws(Failure) in route.user }
-                ) {
-                    Method(expected: "POST")
-                    Target(expected: "/users")
-                    Content()
-                }
+                    from: { route throws(Failure) in route.user },
+                    content: {
+                        Method(expected: "POST")
+                        Target(expected: "/users")
+                        Content()
+                    }
+                )
             }
         }
 
@@ -89,7 +90,7 @@ import Testing
         }
     }
 
-    @Suite struct `HTTP request boundary fixture` {
+    @Suite struct `HTTP Tests` {
         @Test func `route construction retains both directions`() throws {
             let value = RequestExample.CreateUser(user: User(name: "Zoë Smith", age: 42))
             let request = try RequestExample.request(for: value)
@@ -196,7 +197,7 @@ private enum PercentExample {
     }
 }
 
-@Suite struct `RFC percent encoding boundary fixture` {
+@Suite struct `Encoding Tests` {
     @Test(arguments: UInt8.min...UInt8.max)
     func `all byte values round trip through canonical spelling`(_ value: UInt8) throws {
         var output: [UInt8] = []

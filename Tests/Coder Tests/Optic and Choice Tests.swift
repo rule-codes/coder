@@ -2,7 +2,7 @@
     import Coder
     import Testing
 
-    @Suite struct OpticAndChoiceTests {
+    @Suite struct `Optic Tests` {
         enum Failure: Swift.Error, Equatable {
             case absent, malformed
             case conversion(Conversion)
@@ -81,7 +81,7 @@
             }
         }
 
-        @Test func explicitTagsAndCanonicalPrinting() throws {
+        @Test func `explicit tags and canonical printing`() throws {
             var input: Substring = "@leaf:007!"
             #expect(try Self.grammar.parse(&input) == .leaf(7))
             #expect(input == "!")
@@ -89,7 +89,7 @@
             try Self.grammar.serialize(.leaf(7), into: &output)
             #expect(output == "@leaf:7")
         }
-        @Test func retriesAfterPartialRejectedTag() throws {
+        @Test func `retries after partial rejected tag`() throws {
             var input: Substring = "@word:Élodie!"
             #expect(try Self.grammar.parse(&input) == .word("Élodie"))
             #expect(input == "!")
@@ -97,30 +97,30 @@
             try Self.grammar.serialize(.word("Élodie"), into: &output)
             #expect(output == "prefix:@word:Élodie")
         }
-        @Test func recognizedMalformedBranchIsFatal() {
+        @Test func `recognized malformed branch is fatal`() {
             var input: Substring = "@leaf:bad"
             #expect(throws: Failure.malformed) { try Self.grammar.parse(&input) }
             #expect(input == "bad")
         }
-        @Test func finalRejectionRestoresWholeAlternative() {
+        @Test func `final rejection restores whole alternative`() {
             var input: Substring = "@unknown:3"
             #expect(throws: Failure.absent) { try Self.grammar.parse(&input) }
             #expect(input == "@unknown:3")
         }
-        @Test func wrongCaseRejectsBeforeWriting() {
+        @Test func `wrong case rejects before writing`() {
             let leaf = Optic.Case.Coder(Self.leaf, absent: Failure.absent) { Self.integer }
             var buffer: Substring = "prefix:"
             #expect(throws: Failure.absent) { try leaf.serialize(.word("name"), into: &buffer) }
             #expect(buffer == "prefix:")
         }
-        @Test func fatalPrintingIsNotRetriedOrSilentlyDiscarded() {
+        @Test func `fatal printing is not retried or silently discarded`() {
             var buffer: Substring = ""
             #expect(throws: Failure.malformed) {
                 try Self.grammar.serialize(.leaf(-1), into: &buffer)
             }
             #expect(buffer == "@leaf:")
         }
-        @Test func allRejectedPrintingRestoresEvenWhenArmsWrote() {
+        @Test func `all rejected printing restores even when arms wrote`() {
             let rejecting = Coder<Substring, Int, Substring, Failure>(
                 parse: { input throws(Failure) in
                     input.removeFirst()
@@ -153,7 +153,7 @@
                 }
             )
         }
-        @Test func partialLawsOnSupportedSubset() throws {
+        @Test func `partial laws on supported subset`() throws {
             let coder = Self.integer.map(
                 Self.partial,
                 forwardFailure: Failure.conversion,
@@ -177,7 +177,7 @@
             }
             #expect(output == "prefix:")
         }
-        @Test func adapterNormalizationDoesNotPromiseExactSpelling() throws {
+        @Test func `adapter normalization does not promise exact spelling`() throws {
             let adapter = Optic<Int, Int, Age, Age>.Adapter<Never, Never>(
                 forward: { Age(value: $0) },
                 backward: { $0.value }

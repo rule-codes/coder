@@ -40,13 +40,14 @@ extension User {
                             throw .invalidName
                         }
                         return Pair(user.name, String(user.age))
+                    },
+                    content: {
+                        text { $0.isLetter || $0 == " " }
+                        literal(",")
+                        text { $0 >= "0" && $0 <= "9" }
+                        literal("\n")
                     }
-                ) {
-                    text { $0.isLetter || $0 == " " }
-                    literal(",")
-                    text { $0 >= "0" && $0 <= "9" }
-                    literal("\n")
-                }
+                )
             }
 
             func whole(_ input: Substring) throws(User.Failure) -> User {

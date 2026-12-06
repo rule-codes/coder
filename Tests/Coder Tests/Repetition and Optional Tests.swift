@@ -2,7 +2,7 @@
     import Coder
     import Testing
 
-    @Suite struct RepetitionAndOptionalTests {
+    @Suite struct `Repetition Tests` {
         enum Failure: Swift.Error, Equatable {
             case absent, fatal, insufficient, excessive, empty, noProgress, overflow, trailing
         }
@@ -51,7 +51,7 @@
                 failure: failure
             )
         }
-        @Test func separatedListRoundTrips() throws {
+        @Test func `separated list round trips`() throws {
             var input: Substring = "1,2,3"
             let values = try Self.list.parse(&input)
             #expect(values == [1, 2, 3])
@@ -60,7 +60,7 @@
             try Self.list.serialize(values, into: &output)
             #expect(output == "1,2,3")
         }
-        @Test func minimumAndMaximumValidateBeforeSerialization() {
+        @Test func `minimum and maximum validate before serialization`() {
             for (values, failure) in [
                 ([], Failure.insufficient), ([1, 2, 3, 4], Failure.excessive),
             ] {
@@ -72,25 +72,25 @@
             #expect(throws: Failure.insufficient) { try Self.list.parse(&input) }
             #expect(input == "xrest")
         }
-        @Test func maximumIsAPrefixBoundaryAndWholeRejectsExtra() throws {
+        @Test func `maximum is a prefix boundary and whole rejects extra`() throws {
             var input: Substring = "1,2,3,4"
             #expect(try Self.list.parse(&input) == [1, 2, 3])
             #expect(input == ",4")
             #expect(throws: Failure.trailing) { try Self.list.parse("1,2,3,4", or: .trailing) }
         }
-        @Test func rejectedElementRestoresSeparatorAndConsumedElement() throws {
+        @Test func `rejected element restores separator and consumed element`() throws {
             for wire in ["1,", "1,xrest"] {
                 var input = Substring(wire)
                 #expect(try Self.list.parse(&input) == [1])
                 #expect(input == wire.dropFirst())
             }
         }
-        @Test func fatalElementRemainsConsumed() {
+        @Test func `fatal element remains consumed`() {
             var input: Substring = "1,!tail"
             #expect(throws: Failure.fatal) { try Self.list.parse(&input) }
             #expect(input == "tail")
         }
-        @Test func zeroWidthElementIsRejectedInsteadOfLooping() {
+        @Test func `zero width element is rejected instead of looping`() {
             let zero = Coder<Substring, Int, String, Failure>(
                 parse: { _ throws(Failure) in 0 },
                 serialize: { _, _ throws(Failure) in }
@@ -103,7 +103,7 @@
             #expect(throws: Failure.noProgress) { try coder.parse(&input) }
             #expect(input == "unchanged")
         }
-        @Test func emptyBoundsFailBothWays() {
+        @Test func `empty bounds fail both ways`() {
             let coder = Repetition((2..<2), operation: Digit()).coder(
                 rejected: { $0 == .absent },
                 failure: Self.failure
@@ -115,7 +115,7 @@
             #expect(throws: Failure.empty) { try coder.serialize([1, 2], into: &output) }
             #expect(output == "prefix:")
         }
-        @Test func optionalRestoresRejectionAndPropagatesFatal() throws {
+        @Test func `optional restores rejection and propagates fatal`() throws {
             let coder = Digit().optional(rejected: { $0 == .absent })
             var rejected: Substring = "xrest"
             #expect(try coder.parse(&rejected) == nil)
@@ -127,7 +127,7 @@
             #expect(throws: Failure.fatal) { try coder.parse(&fatal) }
             #expect(fatal == "rest")
         }
-        @Test func optionalPresentSerializationNeverTurnsFailureIntoAbsence() throws {
+        @Test func `optional present serialization never turns failure into absence`() throws {
             let coder = Digit().optional(rejected: { $0 == .absent })
             var output = "prefix:"
             try coder.serialize(nil, into: &output)
@@ -137,7 +137,7 @@
             try coder.serialize(7, into: &output)
             #expect(output == "prefix:7")
         }
-        @Test func predicatesValidateBothDirections() throws {
+        @Test func `predicates validate both directions`() throws {
             let coder = Digit().filter(Predicate { $0 < 5 }, failure: .fatal)
             var input: Substring = "7rest"
             #expect(throws: Failure.fatal) { try coder.parse(&input) }

@@ -80,7 +80,7 @@ extension `Byte Form Tests`.`Counts, counted text, counted arrays and flagged op
 
     @Test
     func `An array is its count and each value`() throws {
-        let coder = Swift.Array<Tests.Small>.Coder(Tests.Small())
+        let coder = Swift::Array<Tests.Small>.Coder(Tests.Small())
         var empty: [Byte] = []
         try coder.serialize([], into: &empty)
         #expect(empty == Tests.bytes([0, 0, 0, 0, 0, 0, 0, 0]))
@@ -94,9 +94,9 @@ extension `Byte Form Tests`.`Counts, counted text, counted arrays and flagged op
 
     @Test
     func `An array whose count the bytes left cannot hold is refused before any value is read`() {
-        let coder = Swift.Array<Tests.Small>.Coder(Tests.Small(), least: 2)
+        let coder = Swift::Array<Tests.Small>.Coder(Tests.Small(), least: 2)
         var input = Tests.bytes([1, 0, 0, 0, 0, 0, 0, 0, 7])[...]
-        do {
+        do throws(Swift::Array<Tests.Small>.Coder.Error) {
             _ = try coder.parse(&input)
             Issue.record("a count of one value of two bytes was read from one byte")
         } catch {
@@ -109,7 +109,7 @@ extension `Byte Form Tests`.`Counts, counted text, counted arrays and flagged op
 
     @Test
     func `An optional is 0 for nil, or 1 and its value`() throws {
-        let coder = Swift.Optional<Tests.Small>.Coder.Prefixed(Tests.Small())
+        let coder = Swift::Optional<Tests.Small>.Coder.Prefixed(Tests.Small())
         var none: [Byte] = []
         try coder.serialize(nil, into: &none)
         #expect(none == Tests.bytes([0]))
@@ -124,9 +124,9 @@ extension `Byte Form Tests`.`Counts, counted text, counted arrays and flagged op
 
     @Test
     func `A flag that is neither 0 nor 1, or no flag at all, is refused`() {
-        let coder = Swift.Optional<Tests.Small>.Coder.Prefixed(Tests.Small())
+        let coder = Swift::Optional<Tests.Small>.Coder.Prefixed(Tests.Small())
         var unknown = Tests.bytes([2, 7])[...]
-        do {
+        do throws(Swift::Optional<Tests.Small>.Coder.Prefixed.Error) {
             _ = try coder.parse(&unknown)
             Issue.record("a flag of 2 was read")
         } catch {
@@ -136,7 +136,7 @@ extension `Byte Form Tests`.`Counts, counted text, counted arrays and flagged op
             }
         }
         var ended: ArraySlice<Byte> = []
-        do {
+        do throws(Swift::Optional<Tests.Small>.Coder.Prefixed.Error) {
             _ = try coder.parse(&ended)
             Issue.record("a flag was read from no bytes")
         } catch {

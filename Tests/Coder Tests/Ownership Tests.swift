@@ -22,8 +22,8 @@ extension LinearCoder {
     }
 }
 
-@Suite struct OwnershipTests {
-    @Test func directCoderBorrowsNoncopyableOutput() {
+@Suite struct `Ownership Tests` {
+    @Test func `direct coder borrows noncopyable output`() {
         let coder = Coder<ArraySlice<UInt8>, LinearValue, [UInt8], Never>(
             parse: { input in LinearValue(value: input.removeFirst()) },
             serialize: { value, output in output.append(value.value) }
@@ -36,7 +36,7 @@ extension LinearCoder {
         #expect(buffer == [7, 7])
     }
 
-    @Test func directCoderSupportsScopedInputAndOutput() {
+    @Test func `direct coder supports scoped input and output`() {
         let coder = Coder<Span<UInt8>, Span<UInt8>, [UInt8], Never>(
             parse: { input in input },
             serialize: { value, output in
@@ -52,7 +52,7 @@ extension LinearCoder {
     }
 
     #if Pair
-        @Test func pairRetainsNoncopyableComponentsAndBorrowsBothFields() {
+        @Test func `pair retains noncopyable components and borrows both fields`() {
             let counter = Destructions()
             func scope() {
                 let coder = Pair(
@@ -73,7 +73,7 @@ extension LinearCoder {
     #endif
 
     #if Map
-        @Test func conversionAndFailureMappingRetainSingleOwnedComponent() {
+        @Test func `conversion and failure mapping retain single owned component`() {
             enum Failure: Swift.Error { case unused }
             let counter = Destructions()
             func scope() {
@@ -81,9 +81,13 @@ extension LinearCoder {
                     .map(to: { $0.value }, from: { LinearValue(value: $0) })
                     .mapFailure { (never: Never) -> Failure in never }
                 var input: ArraySlice<UInt8> = [9]
-                let value = try! mapped.parse(&input)
                 var output: [UInt8] = []
-                try! mapped.serialize(value, into: &output)
+                do throws(Failure) {
+                    let value = try mapped.parse(&input)
+                    try mapped.serialize(value, into: &output)
+                } catch {
+                    Issue.record("\(error)")
+                }
                 #expect(output == [9])
                 #expect(counter.count == 0)
             }
@@ -110,8 +114,8 @@ extension LinearCoder {
             buffer.append(output)
         }
     }
-    extension OwnershipTests {
-        @Test func repetitionRetainsNoncopyableOperation() throws {
+    extension `Ownership Tests` {
+        @Test func `repetition retains noncopyable operation`() throws {
             let counter = Destructions()
             func scope() throws {
                 let coder = Repetition(
@@ -163,8 +167,8 @@ extension LinearCoder {
         case leaf(UInt8)
         case empty
     }
-    extension OwnershipTests {
-        @Test func directAlternativeRetainsTwoNoncopyableBranches() throws {
+    extension `Ownership Tests` {
+        @Test func `direct alternative retains two noncopyable branches`() throws {
             let counter = Destructions()
             func scope() throws {
                 let choice = Parser.Choice.Coder.Two(
@@ -183,7 +187,7 @@ extension LinearCoder {
             try scope()
             #expect(counter.count == 2)
         }
-        @Test func caseBorrowsItsNoncopyableContentAndSource() throws {
+        @Test func `case borrows its noncopyable content and source`() throws {
             let counter = Destructions()
             func scope() throws {
                 let prism = Optic<LinearCase, LinearCase, UInt8, UInt8>.Prism(

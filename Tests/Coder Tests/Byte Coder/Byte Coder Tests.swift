@@ -5,7 +5,7 @@ import Serializer
 import Testing
 
 @Suite
-struct `Byte Coder` {
+struct `Byte Tests` {
 
     @Test
     func `an explicit byte coder round trips over the canonical carrier`()
@@ -57,7 +57,7 @@ struct `Byte Coder` {
     }
 }
 
-extension `Byte Coder` {
+extension `Byte Tests` {
     struct Digit: Equatable {
 
         let value: Int

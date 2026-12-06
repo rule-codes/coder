@@ -5,7 +5,7 @@
     import Testing
 
     @Suite
-    struct `Coders preserve round trips composition and typed failure behavior` {
+    struct `Coder Tests` {
 
         @Test
         func `a leaf coder round-trips`() throws(any Swift::Error) {
@@ -134,7 +134,7 @@
         _ coder: C,
         _ value: String,
         expecting text: Substring
-    ) throws(any Swift::Error)
+    ) throws(C.Failure)
     where C.Input == Substring, C.Output == String, C.Buffer == Substring {
         var buffer: Substring = ""
         try coder.serialize(value, into: &buffer)
@@ -149,7 +149,7 @@
         _ coder: C,
         _ value: Character,
         expecting text: Substring
-    ) throws(any Swift::Error)
+    ) throws(C.Failure)
     where C.Input == Substring, C.Output == Character, C.Buffer == Substring {
         var buffer: Substring = ""
         try coder.serialize(value, into: &buffer)
@@ -390,7 +390,7 @@
     }
 
     @Suite
-    struct `Coders parse and serialize nonescaping inputs with typed failures` {
+    struct `Nonescaping Tests` {
 
         @Test
         func `a coder body parses from a nonescapable cursor and serializes into a buffer`()
@@ -411,7 +411,7 @@
             let bytes: [UInt8] = [0x28, 0x41, 0x29]
             var cursor = Cursor(bytes.span)
             var failure: ByteMismatch?
-            do {
+            do throws(ByteMismatch) {
                 _ = try FramedDigit().parse(&cursor)
             } catch {
                 failure = error

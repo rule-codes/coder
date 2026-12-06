@@ -25,8 +25,8 @@
         func parse(_ input: inout Substring) throws(PrecisionFailure) {}
         func serialize(_ output: Void, into buffer: inout String) throws(PrecisionFailure) {}
     }
-    @Suite struct FailurePrecisionTests {
-        @Test func mixedNeverPairsKeepOnlyThePossibleFailure() throws {
+    @Suite struct `Failure Tests` {
+        @Test func `mixed never pairs keep only the possible failure`() throws {
             let first = Coder {
                 InfallibleValue()
                 FallibleValue()
@@ -43,7 +43,7 @@
             try first.serialize(Pair(1, 7), into: &buffer)
             #expect(buffer == "17")
         }
-        @Test func unitAndFallibleValueKeepExactFailure() {
+        @Test func `unit and fallible value keep exact failure`() {
             requireFailure(
                 Coder(Substring.self, String.self) {
                     Always(())
@@ -64,7 +64,7 @@
                 }
             )
         }
-        @Test func allInfallibleCompositionRemainsNonthrowing() {
+        @Test func `all infallible composition remains nonthrowing`() {
             let pair = Coder {
                 InfallibleValue()
                 InfallibleValue()

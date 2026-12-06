@@ -34,8 +34,8 @@
             if first { Chosen(character: "a") } else { Chosen(character: "b") }
         }
     }
-    @Suite struct ConstructionTests {
-        @Test func selectedBranchIsFixedAtConstruction() throws {
+    @Suite struct `Construction Tests` {
+        @Test func `selected branch is fixed at construction`() throws {
             let coder = ConditionalBranch(first: false)
             var input: Substring = "b!"
             #expect(try coder.parse(&input) == "b")

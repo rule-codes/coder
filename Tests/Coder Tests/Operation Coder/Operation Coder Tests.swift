@@ -7,7 +7,7 @@
     import Testing
 
     @Suite
-    struct `Operation Coder` {
+    struct `Operation Tests` {
 
         @Test
         func `a case keyed by its key path round trips a call`() throws(any Swift::Error) {
@@ -122,7 +122,7 @@
 
             typealias Owner = Void
 
-            static func run(_ owner: Void, _ call: consuming Self) async throws {}
+            static func run(_ owner: Void, _ call: consuming Self) async {}
 
             static func echo(_ word: Word) -> Self {
                 .echo(Fixture.Operations.Echo.Application(word))
@@ -228,7 +228,7 @@
         }
     }
 
-    extension `Operation Coder` {
+    extension `Operation Tests` {
         @Test func `application lift preserves noncopyable cursor and buffer`() {
             let coder = Operation.Application<Fixture.Operations.Echo>.Coder(OwnedStorageCoder())
             var input = OwnedCursor(text: "Ada")
