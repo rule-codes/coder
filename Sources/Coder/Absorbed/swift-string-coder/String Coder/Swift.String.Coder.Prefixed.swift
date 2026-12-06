@@ -23,7 +23,7 @@ extension Swift::String.Coder {
             } catch {
                 throw .count(error)
             }
-            let length = Int(bitPattern: count.rawValue)
+            let length = Int(bitPattern: count)
             let units = input.prefix(length).map { byte in byte.bitPattern }
             input.removeFirst(length)
             guard let text = Swift::String(validating: units, as: Swift::UTF8.self) else { throw .invalid }

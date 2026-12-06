@@ -3,10 +3,6 @@ import Coder
 struct User: Equatable, Sendable {
     let name: String
     let age: UInt8
-    init(name: String, age: UInt8) {
-        self.name = name
-        self.age = age
-    }
 }
 
 extension User {

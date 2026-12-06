@@ -25,7 +25,7 @@ extension Cardinal {
                 throw .ended
             }
             input.removeFirst(8)
-            let room = UInt64(input.count) / UInt64(Swift.max(least.rawValue, 1))
+            let room = UInt64(input.count) / UInt64(Swift.max(Int(clamping: least), 1))
             guard value <= room else { throw .exceeds }
             return Cardinal(UInt(value))
         }

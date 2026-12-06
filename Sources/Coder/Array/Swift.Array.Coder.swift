@@ -37,7 +37,7 @@ extension Swift::Array where Element: Coding, Element.Input == ArraySlice<Byte>,
             } catch {
                 throw .count(error)
             }
-            let length = Int(bitPattern: count.rawValue)
+            let length = Int(bitPattern: count)
             var values: [Element.Output] = []
             values.reserveCapacity(length)
             for _ in 0..<length {

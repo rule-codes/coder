@@ -16,7 +16,7 @@ import Testing
             var trailers: [Header] = []
         }
         struct CreateUser: Equatable { var user: User }
-        enum Failure: Error, Equatable {
+        enum Failure: Swift.Error, Equatable {
             case mismatch
             case missingBody
             case invalidUTF8
@@ -156,7 +156,7 @@ import Testing
 #endif
 
 private enum PercentExample {
-    enum Failure: Error, Equatable { case percent, hexDigit, trailingInput }
+    enum Failure: Swift.Error, Equatable { case percent, hexDigit, trailingInput }
 
     static func hex(_ byte: UInt8) -> UInt8? {
         switch byte {
