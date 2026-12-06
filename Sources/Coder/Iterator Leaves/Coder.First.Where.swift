@@ -39,9 +39,7 @@
         public typealias Output = Input.Element
 
         public typealias Failure = Either<
-
             Parser.First.Error, Parser.First.Where<Input>.Error
-
         >
 
         @inlinable
