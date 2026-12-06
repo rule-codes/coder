@@ -102,11 +102,5 @@ extension User {
         func records(_ input: inout Substring) throws(User.Failure) -> [User] {
             try User.Records().parse(&input)
         }
-
-        @available(*, deprecated, renamed: "User.Records")
-        typealias UserRecords = User.Records
     #endif
 #endif
-
-@available(*, deprecated, renamed: "User.Failure")
-typealias RecordFailure = User.Failure

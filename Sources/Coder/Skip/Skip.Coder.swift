@@ -26,8 +26,8 @@
                 _ kept: consuming A,
                 _ dropped: consuming N,
                 leading: Bool = false,
-                _ keptFailure: @escaping (A.Failure) -> Failure,
-                _ droppedFailure: @escaping (N.Failure) -> Failure
+                keptFailure: @escaping (A.Failure) -> Failure,
+                droppedFailure: @escaping (N.Failure) -> Failure
             ) {
                 self.kept = kept
                 self.dropped = dropped

@@ -31,8 +31,8 @@
             public init(
                 _ first: consuming First,
                 _ second: consuming Second,
-                _ firstFailure: @escaping (First.Failure) -> Failure,
-                _ secondFailure: @escaping (Second.Failure) -> Failure
+                firstFailure: @escaping (First.Failure) -> Failure,
+                secondFailure: @escaping (Second.Failure) -> Failure
             ) {
                 self.first = first
                 self.second = second
@@ -45,23 +45,23 @@
         public consuming func coder()
             -> Pair::Pair<First, Second>.Coder<Either<First.Failure, Second.Failure>>
         {
-            .init(first, second, { .left($0) }, { .right($0) })
+            .init(first, second, firstFailure: { .left($0) }, secondFailure: { .right($0) })
         }
 
         @inlinable
         public consuming func coder() -> Pair::Pair<First, Second>.Coder<First.Failure>
         where First.Failure == Second.Failure {
-            .init(first, second, { $0 }, { $0 })
+            .init(first, second, firstFailure: { $0 }, secondFailure: { $0 })
         }
         @inlinable public consuming func coder() -> Pair::Pair<First, Second>.Coder<Second.Failure>
-        where First.Failure == Never { .init(first, second, { $0 }, { $0 }) }
+        where First.Failure == Never { .init(first, second, firstFailure: { $0 }, secondFailure: { $0 }) }
 
         @inlinable public consuming func coder() -> Pair::Pair<First, Second>.Coder<First.Failure>
-        where Second.Failure == Never { .init(first, second, { $0 }, { $0 }) }
+        where Second.Failure == Never { .init(first, second, firstFailure: { $0 }, secondFailure: { $0 }) }
 
         @inlinable public consuming func coder() -> Pair::Pair<First, Second>.Coder<Never>
         where First.Failure == Never, Second.Failure == Never {
-            .init(first, second, \.self, \.self)
+            .init(first, second, firstFailure: \.self, secondFailure: \.self)
         }
 
     }

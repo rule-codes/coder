@@ -72,7 +72,7 @@ where
     @inlinable public init<C: Coding>(
         _ input: Input.Type,
         _ buffer: Buffer.Type,
-        @Builder<Input, Buffer> _ build: () -> C
+        @Builder<Input, Buffer> content build: () -> C
     )
     where
         C.Input == Input,
@@ -89,7 +89,7 @@ where
     @inlinable public init<C: Coding>(
         _ forward: @escaping (consuming C.Output) -> Output,
         from backward: @escaping (borrowing Output) -> C.Output,
-        @Builder<Input, Buffer> _ build: () -> C
+        @Builder<Input, Buffer> content build: () -> C
     )
     where
         C.Input == Input,
@@ -102,7 +102,7 @@ where
         self.init(
             { value throws(Failure) in forward(value) },
             from: { value throws(Failure) in backward(value) },
-            build
+            content: build
         )
     }
 
@@ -110,7 +110,7 @@ where
     @inlinable public init<C: Coding>(
         _ forward: @escaping (consuming C.Output) throws(Failure) -> Output,
         from backward: @escaping (borrowing Output) throws(Failure) -> C.Output,
-        @Builder<Input, Buffer> _ build: () -> C
+        @Builder<Input, Buffer> content build: () -> C
     )
     where
         C.Input == Input,

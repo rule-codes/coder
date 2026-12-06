@@ -57,39 +57,41 @@ struct `Byte Coder` {
     }
 }
 
-struct Digit: Equatable {
+extension `Byte Coder` {
+    struct Digit: Equatable {
 
-    let value: Int
+        let value: Int
 
-    init(_ value: Int) {
-        self.value = value
-    }
+        init(_ value: Int) {
+            self.value = value
+        }
 
-    enum Error: Swift::Error, Equatable {
-        case notADigit
-    }
+        enum Error: Swift::Error, Equatable {
+            case notADigit
+        }
 
-    struct Coder: Coding {
+        struct Coder: Coding {
 
-        typealias Input = ArraySlice<Byte>
+            typealias Input = ArraySlice<Byte>
 
-        typealias Output = Digit
+            typealias Output = Digit
 
-        typealias Buffer = [Byte]
+            typealias Buffer = [Byte]
 
-        typealias Failure = Digit.Error
+            typealias Failure = Digit.Error
 
-        func parse(_ input: inout ArraySlice<Byte>) throws(Digit.Error) -> Digit {
-            guard let byte = input.popFirst(), (0x30...0x39).contains(byte.bitPattern) else {
-                throw .notADigit
+            func parse(_ input: inout ArraySlice<Byte>) throws(Digit.Error) -> Digit {
+                guard let byte = input.popFirst(), (0x30...0x39).contains(byte.bitPattern) else {
+                    throw .notADigit
+                }
+                return Digit(Int(byte.bitPattern - 0x30))
             }
-            return Digit(Int(byte.bitPattern - 0x30))
+
+            func serialize(_ output: Digit, into buffer: inout [Byte]) throws(Digit.Error) {
+                guard (0...9).contains(output.value) else { throw .notADigit }
+                buffer.append(Byte(bitPattern: UInt8(0x30 + output.value)))
+            }
         }
 
-        func serialize(_ output: Digit, into buffer: inout [Byte]) throws(Digit.Error) {
-            guard (0...9).contains(output.value) else { throw .notADigit }
-            buffer.append(Byte(bitPattern: UInt8(0x30 + output.value)))
-        }
     }
-
 }

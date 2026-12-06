@@ -9,7 +9,6 @@ where
     Wrapped.Output: ~Copyable & Escapable,
     Wrapped.Buffer: ~Copyable & ~Escapable
 {
-
     public struct Coder: Coding {
         public let wrapped: Wrapped?
 
@@ -26,20 +25,13 @@ where
     Wrapped.Output: ~Copyable,
     Wrapped.Buffer: ~Copyable & ~Escapable
 {
-    public enum Error: Swift::Error, Equatable {
-
-        case missingValue
-
-        case unexpectedValue
-    }
-
     public typealias Input = Wrapped.Input
 
     public typealias Output = Wrapped.Output?
 
     public typealias Buffer = Wrapped.Buffer
 
-    public typealias Failure = Either<Wrapped.Failure, Error>
+    public typealias Failure = Either<Wrapped.Failure, Swift::Optional<Wrapped>.Coder.Error>
 
     @inlinable
     public borrowing func parse(_ input: inout Input) throws(Failure) -> Output {

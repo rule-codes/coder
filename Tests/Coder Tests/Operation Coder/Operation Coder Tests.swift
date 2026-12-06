@@ -11,7 +11,7 @@
 
         @Test
         func `a case keyed by its key path round trips a call`() throws(any Swift::Error) {
-            let coder = Optic.Case.Coder(\Fixture.Call.Cases.echo, absent: Mismatch.absent) {
+            let coder = Optic.Case.Coder(\Fixture.Call.Cases.echo, absent: Fixture.Mismatch.absent) {
                 Word.Coder()
             }
 
@@ -29,7 +29,7 @@
 
         @Test
         func `each case of a coproduct keys its own coder`() throws(any Swift::Error) {
-            let coder = Optic.Case.Coder(\Fixture.Call.Cases.shout, absent: Mismatch.absent) {
+            let coder = Optic.Case.Coder(\Fixture.Call.Cases.shout, absent: Fixture.Mismatch.absent) {
                 Word.Coder()
             }
 
@@ -51,7 +51,7 @@
         {
             let coder = Optic.Case.Coder(
                 Fixture.Call.cases.echo,
-                absent: Mismatch.absent,
+                absent: Fixture.Mismatch.absent,
                 content: Word.Coder()
             )
 
@@ -62,12 +62,12 @@
 
         @Test
         func `serializing a call the case does not match throws the absent failure`() {
-            let coder = Optic.Case.Coder(\Fixture.Call.Cases.echo, absent: Mismatch.absent) {
+            let coder = Optic.Case.Coder(\Fixture.Call.Cases.echo, absent: Fixture.Mismatch.absent) {
                 Word.Coder()
             }
 
             var buffer: Substring = ""
-            #expect(throws: Mismatch.absent) {
+            #expect(throws: Fixture.Mismatch.absent) {
                 try coder.serialize(.shout(Word("Ada")), into: &buffer)
             }
             #expect(buffer.isEmpty)
@@ -205,25 +205,27 @@
 
             typealias Buffer = Substring
 
-            typealias Failure = Mismatch
+            typealias Failure = Fixture.Mismatch
 
-            func parse(_ input: inout Substring) throws(Mismatch) -> Word {
+            func parse(_ input: inout Substring) throws(Fixture.Mismatch) -> Word {
                 guard input.hasPrefix("word:") else { throw .absent }
                 let text = input.dropFirst("word:".count)
                 input = ""
                 return Word(Swift::String(text))
             }
 
-            func serialize(_ output: Word, into buffer: inout Substring) throws(Mismatch) {
+            func serialize(_ output: Word, into buffer: inout Substring) throws(Fixture.Mismatch) {
                 buffer.append(contentsOf: "word:")
                 buffer.append(contentsOf: output.text)
             }
         }
     }
 
-    enum Mismatch: Swift::Error, Equatable {
-        case absent
-        case malformed
+    extension Fixture {
+        enum Mismatch: Swift::Error, Equatable {
+            case absent
+            case malformed
+        }
     }
 
     extension `Operation Coder` {
@@ -243,7 +245,7 @@
         @Test func `application lift propagates content rejection without consuming input`() {
             let coder = Operation.Application<Fixture.Operations.Echo>.Coder(Word.Coder())
             var input: Substring = "other:Ada"
-            #expect(throws: Mismatch.absent) { try coder.parse(&input) }
+            #expect(throws: Fixture.Mismatch.absent) { try coder.parse(&input) }
             #expect(input == "other:Ada")
         }
     }

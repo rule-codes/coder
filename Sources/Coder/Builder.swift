@@ -140,7 +140,7 @@ extension Builder where Input: ~Copyable & ~Escapable, Buffer: ~Copyable & ~Esca
             N.Buffer: ~Copyable & ~Escapable,
             A.Failure == Never
         {
-            .init(accumulated, next, { $0 }, { $0 })
+            .init(accumulated, next, firstFailure: { $0 }, secondFailure: { $0 })
         }
         @inlinable
         public static func buildPartialBlock<A: Coding & ~Copyable, N: Coding & ~Copyable>(
@@ -160,7 +160,7 @@ extension Builder where Input: ~Copyable & ~Escapable, Buffer: ~Copyable & ~Esca
             N.Buffer: ~Copyable & ~Escapable,
             N.Failure == Never
         {
-            .init(accumulated, next, { $0 }, { $0 })
+            .init(accumulated, next, firstFailure: { $0 }, secondFailure: { $0 })
         }
         @inlinable
         public static func buildPartialBlock<A: Coding & ~Copyable, N: Coding & ~Copyable>(
@@ -181,7 +181,7 @@ extension Builder where Input: ~Copyable & ~Escapable, Buffer: ~Copyable & ~Esca
             A.Failure == Never,
             N.Failure == Never
         {
-            .init(accumulated, next, \.self, \.self)
+            .init(accumulated, next, firstFailure: \.self, secondFailure: \.self)
         }
     }
 #endif
@@ -209,7 +209,7 @@ extension Builder where Input: ~Copyable & ~Escapable, Buffer: ~Copyable & ~Esca
             N.Output == Void,
             A.Failure == Never
         {
-            .init(accumulated, next, { $0 }, { $0 })
+            .init(accumulated, next, keptFailure: { $0 }, droppedFailure: { $0 })
         }
         @inlinable
         public static func buildPartialBlock<A: Coding & ~Copyable, N: Coding & ~Copyable>(
@@ -230,7 +230,7 @@ extension Builder where Input: ~Copyable & ~Escapable, Buffer: ~Copyable & ~Esca
             N.Output == Void,
             N.Failure == Never
         {
-            .init(accumulated, next, { $0 }, { $0 })
+            .init(accumulated, next, keptFailure: { $0 }, droppedFailure: { $0 })
         }
         @inlinable
         public static func buildPartialBlock<A: Coding & ~Copyable, N: Coding & ~Copyable>(
@@ -252,7 +252,7 @@ extension Builder where Input: ~Copyable & ~Escapable, Buffer: ~Copyable & ~Esca
             A.Failure == Never,
             N.Failure == Never
         {
-            .init(accumulated, next, \.self, \.self)
+            .init(accumulated, next, keptFailure: \.self, droppedFailure: \.self)
         }
         @inlinable
         public static func buildPartialBlock<A: Coding & ~Copyable, N: Coding & ~Copyable>(
@@ -273,7 +273,7 @@ extension Builder where Input: ~Copyable & ~Escapable, Buffer: ~Copyable & ~Esca
             A.Output == Void,
             A.Failure == Never
         {
-            .init(next, accumulated, leading: true, { $0 }, { $0 })
+            .init(next, accumulated, leading: true, keptFailure: { $0 }, droppedFailure: { $0 })
         }
         @inlinable
         public static func buildPartialBlock<A: Coding & ~Copyable, N: Coding & ~Copyable>(
@@ -294,7 +294,7 @@ extension Builder where Input: ~Copyable & ~Escapable, Buffer: ~Copyable & ~Esca
             A.Output == Void,
             N.Failure == Never
         {
-            .init(next, accumulated, leading: true, { $0 }, { $0 })
+            .init(next, accumulated, leading: true, keptFailure: { $0 }, droppedFailure: { $0 })
         }
         @inlinable
         public static func buildPartialBlock<A: Coding & ~Copyable, N: Coding & ~Copyable>(
@@ -316,7 +316,7 @@ extension Builder where Input: ~Copyable & ~Escapable, Buffer: ~Copyable & ~Esca
             A.Failure == Never,
             N.Failure == Never
         {
-            .init(next, accumulated, leading: true, \.self, \.self)
+            .init(next, accumulated, leading: true, keptFailure: \.self, droppedFailure: \.self)
         }
         @inlinable
         public static func buildPartialBlock<A: Coding & ~Copyable, N: Coding & ~Copyable>(
@@ -338,7 +338,7 @@ extension Builder where Input: ~Copyable & ~Escapable, Buffer: ~Copyable & ~Esca
             N.Output == Void,
             A.Failure == Never
         {
-            .init(accumulated, next, { $0 }, { $0 })
+            .init(accumulated, next, keptFailure: { $0 }, droppedFailure: { $0 })
         }
         @inlinable
         public static func buildPartialBlock<A: Coding & ~Copyable, N: Coding & ~Copyable>(
@@ -360,7 +360,7 @@ extension Builder where Input: ~Copyable & ~Escapable, Buffer: ~Copyable & ~Esca
             N.Output == Void,
             N.Failure == Never
         {
-            .init(accumulated, next, { $0 }, { $0 })
+            .init(accumulated, next, keptFailure: { $0 }, droppedFailure: { $0 })
         }
         @inlinable
         public static func buildPartialBlock<A: Coding & ~Copyable, N: Coding & ~Copyable>(
@@ -383,7 +383,7 @@ extension Builder where Input: ~Copyable & ~Escapable, Buffer: ~Copyable & ~Esca
             A.Failure == Never,
             N.Failure == Never
         {
-            .init(accumulated, next, \.self, \.self)
+            .init(accumulated, next, keptFailure: \.self, droppedFailure: \.self)
         }
     }
 #endif
@@ -410,7 +410,7 @@ extension Builder where Input: ~Copyable & ~Escapable, Buffer: ~Copyable & ~Esca
             A.Buffer: ~Copyable & ~Escapable,
             N.Buffer: ~Copyable & ~Escapable
         {
-            .init(accumulated, next, { .left($0) }, { .right($0) })
+            .init(accumulated, next, firstFailure: { .left($0) }, secondFailure: { .right($0) })
         }
         @inlinable
         public static func buildPartialBlock<A: Coding & ~Copyable, N: Coding & ~Copyable>(
@@ -430,7 +430,7 @@ extension Builder where Input: ~Copyable & ~Escapable, Buffer: ~Copyable & ~Esca
             N.Buffer: ~Copyable & ~Escapable,
             A.Failure == N.Failure
         {
-            .init(accumulated, next, { $0 }, { $0 })
+            .init(accumulated, next, firstFailure: { $0 }, secondFailure: { $0 })
         }
     }
 #endif
@@ -458,7 +458,7 @@ extension Builder where Input: ~Copyable & ~Escapable, Buffer: ~Copyable & ~Esca
             N.Buffer: ~Copyable & ~Escapable,
             N.Output == Void
         {
-            .init(accumulated, next, leading: false, { .left($0) }, { .right($0) })
+            .init(accumulated, next, leading: false, keptFailure: { .left($0) }, droppedFailure: { .right($0) })
         }
         @inlinable
         public static func buildPartialBlock<A: Coding & ~Copyable, N: Coding & ~Copyable>(
@@ -479,7 +479,7 @@ extension Builder where Input: ~Copyable & ~Escapable, Buffer: ~Copyable & ~Esca
             N.Output == Void,
             A.Failure == N.Failure
         {
-            .init(accumulated, next, leading: false, { $0 }, { $0 })
+            .init(accumulated, next, leading: false, keptFailure: { $0 }, droppedFailure: { $0 })
         }
         @inlinable
         public static func buildPartialBlock<A: Coding & ~Copyable, N: Coding & ~Copyable>(
@@ -499,7 +499,7 @@ extension Builder where Input: ~Copyable & ~Escapable, Buffer: ~Copyable & ~Esca
             N.Buffer: ~Copyable & ~Escapable,
             A.Output == Void
         {
-            .init(next, accumulated, leading: true, { .right($0) }, { .left($0) })
+            .init(next, accumulated, leading: true, keptFailure: { .right($0) }, droppedFailure: { .left($0) })
         }
         @inlinable
         public static func buildPartialBlock<A: Coding & ~Copyable, N: Coding & ~Copyable>(
@@ -520,7 +520,7 @@ extension Builder where Input: ~Copyable & ~Escapable, Buffer: ~Copyable & ~Esca
             A.Output == Void,
             A.Failure == N.Failure
         {
-            .init(next, accumulated, leading: true, { $0 }, { $0 })
+            .init(next, accumulated, leading: true, keptFailure: { $0 }, droppedFailure: { $0 })
         }
         @inlinable
         public static func buildPartialBlock<A: Coding & ~Copyable, N: Coding & ~Copyable>(
@@ -541,7 +541,7 @@ extension Builder where Input: ~Copyable & ~Escapable, Buffer: ~Copyable & ~Esca
             A.Output == Void,
             N.Output == Void
         {
-            .init(accumulated, next, { .left($0) }, { .right($0) })
+            .init(accumulated, next, keptFailure: { .left($0) }, droppedFailure: { .right($0) })
         }
         @inlinable
         public static func buildPartialBlock<A: Coding & ~Copyable, N: Coding & ~Copyable>(
@@ -563,7 +563,7 @@ extension Builder where Input: ~Copyable & ~Escapable, Buffer: ~Copyable & ~Esca
             N.Output == Void,
             A.Failure == N.Failure
         {
-            .init(accumulated, next, { $0 }, { $0 })
+            .init(accumulated, next, keptFailure: { $0 }, droppedFailure: { $0 })
         }
     }
 #endif

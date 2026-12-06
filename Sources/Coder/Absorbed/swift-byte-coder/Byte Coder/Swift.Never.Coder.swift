@@ -4,7 +4,6 @@ import Parser
 import Serializer
 
 extension Swift::Never {
-
     public struct Coder: Byte.Coding<Swift::Never, Swift::Never.Coder.Error> {
         @inlinable
         public init() {}
@@ -13,10 +12,6 @@ extension Swift::Never {
 
 extension Swift::Never.Coder {
     public typealias Buffer = [Byte]
-
-    public enum Error: Swift::Error, Equatable {
-        case absent
-    }
 
     @inlinable
     public borrowing func parse(

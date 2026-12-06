@@ -152,42 +152,14 @@ let package = Package(
                 .product(name: "Byte", package: "byte"),
                 .product(name: "Cardinal", package: "cardinal"),
                 .product(name: "Compiler Test Support", package: "compiler"),
-            ],
-            resources: [.copy("Fixtures")]
-        ),
-        .testTarget(
-            name: "Absorbed swift-byte-coder Byte Coder Tests",
-            dependencies: [
-                .product(name: "Byte", package: "byte"), .target(name: "Coder"),
                 .product(name: "Parser", package: "parser"),
                 .product(name: "Serializer", package: "serializer"),
-            ],
-            path: "Tests/Absorbed/swift-byte-coder/Byte Coder Tests"
-        ),
-        .testTarget(
-            name: "Absorbed swift-string-coder String Coder Tests",
-            dependencies: [.product(name: "Byte", package: "byte"), .target(name: "Coder")],
-            path: "Tests/Absorbed/swift-string-coder/String Coder Tests"
-        ),
-        .testTarget(
-            name: "Absorbed swift-operation-coder Operation Coder Tests",
-            dependencies: [
-                .target(name: "Coder"), .product(name: "Operation", package: "operation"),
+                .product(name: "Operation", package: "operation"),
                 .product(name: "Optic", package: "optic"),
-                .product(name: "Parser", package: "parser"),
-                .product(name: "Serializer", package: "serializer"),
-            ],
-            path: "Tests/Absorbed/swift-operation-coder/Operation Coder Tests"
-        ),
-        .testTarget(
-            name: "Approved Iterator Coding Tests",
-            dependencies: [
-                .target(name: "Coder"), .product(name: "Parser", package: "parser"),
-                .product(name: "Serializer", package: "serializer"),
                 .product(name: "Iterator", package: "iterator"),
                 .product(name: "Either", package: "either"),
             ],
-            path: "Tests/Approved Iterator Coding"
+            resources: [.copy("Fixtures")]
         ),
     ],
     swiftLanguageModes: [.v6]

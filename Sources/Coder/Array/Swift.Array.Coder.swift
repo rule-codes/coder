@@ -3,7 +3,6 @@ public import Byte
 public import Cardinal
 
 extension Swift::Array where Element: Coding, Element.Input == ArraySlice<Byte>, Element.Buffer == [Byte], Element.Output: Copyable & Escapable {
-
     public struct Coder: Coding {
         public let element: Element
 
@@ -17,22 +16,15 @@ extension Swift::Array where Element: Coding, Element.Input == ArraySlice<Byte>,
 }
 
 extension Swift::Array.Coder {
-    public enum Error: Swift::Error {
-
-        case count(Cardinal.Coder.Error)
-
-        case element(Element.Failure)
-    }
-
     public typealias Input = ArraySlice<Byte>
 
     public typealias Output = [Element.Output]
 
     public typealias Buffer = [Byte]
 
-    public typealias Failure = Error
+    public typealias Failure = Swift::Array<Element>.Coder.Error
 
-    public borrowing func parse(_ input: inout ArraySlice<Byte>) throws(Error) -> [Element.Output] {
+    public borrowing func parse(_ input: inout ArraySlice<Byte>) throws(Swift::Array<Element>.Coder.Error) -> [Element.Output] {
         let count: Cardinal
         do throws(Cardinal.Coder.Error) {
             count = try Cardinal.Coder(least: least).parse(&input)
@@ -52,7 +44,7 @@ extension Swift::Array.Coder {
         return values
     }
 
-    public borrowing func serialize(_ output: [Element.Output], into buffer: inout [Byte]) throws(Error) {
+    public borrowing func serialize(_ output: [Element.Output], into buffer: inout [Byte]) throws(Swift::Array<Element>.Coder.Error) {
         Cardinal(UInt(output.count)).bytes(into: &buffer, endianness: .little)
         for value in output {
             do throws(Element.Failure) {

@@ -135,16 +135,4 @@
         Content.Output: ~Copyable,
         Content.Buffer: ~Copyable & ~Escapable
     {}
-
-    @available(*, deprecated, renamed: "Optic.Case.Coder")
-    public typealias Case<
-        Input: ~Copyable & ~Escapable,
-        Source: ~Copyable,
-        Focus: ~Copyable,
-        Content: Coding & ~Copyable
-    > = Optic::Optic<Source, Source, Focus, Focus>.Case.Coder<Input, Content>
-    where
-        Content.Input == Input,
-        Content.Output == Focus,
-        Content.Buffer: ~Copyable & ~Escapable
 #endif

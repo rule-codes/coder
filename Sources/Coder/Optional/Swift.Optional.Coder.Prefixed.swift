@@ -2,7 +2,6 @@ import Binary
 public import Byte
 
 extension Swift::Optional.Coder where Wrapped.Input == ArraySlice<Byte>, Wrapped.Buffer == [Byte], Wrapped.Output: Copyable & Escapable {
-
     public struct Prefixed: Coding {
         public let wrapped: Wrapped
 
@@ -13,24 +12,15 @@ extension Swift::Optional.Coder where Wrapped.Input == ArraySlice<Byte>, Wrapped
 }
 
 extension Swift::Optional.Coder.Prefixed {
-    public enum Error: Swift::Error {
-
-        case ended
-
-        case unknown(UInt8)
-
-        case wrapped(Wrapped.Failure)
-    }
-
     public typealias Input = ArraySlice<Byte>
 
     public typealias Output = Wrapped.Output?
 
     public typealias Buffer = [Byte]
 
-    public typealias Failure = Error
+    public typealias Failure = Swift::Optional<Wrapped>.Coder.Prefixed.Error
 
-    public borrowing func parse(_ input: inout ArraySlice<Byte>) throws(Error) -> Wrapped.Output? {
+    public borrowing func parse(_ input: inout ArraySlice<Byte>) throws(Swift::Optional<Wrapped>.Coder.Prefixed.Error) -> Wrapped.Output? {
         guard let first = input.first else { throw .ended }
         input.removeFirst()
         guard let present = Bool(bytes: CollectionOfOne(first)) else { throw .unknown(first.bitPattern) }
@@ -42,7 +32,7 @@ extension Swift::Optional.Coder.Prefixed {
         }
     }
 
-    public borrowing func serialize(_ output: Wrapped.Output?, into buffer: inout [Byte]) throws(Error) {
+    public borrowing func serialize(_ output: Wrapped.Output?, into buffer: inout [Byte]) throws(Swift::Optional<Wrapped>.Coder.Prefixed.Error) {
         guard let value = output else { return false.bytes(into: &buffer) }
         true.bytes(into: &buffer)
         do throws(Wrapped.Failure) {
