@@ -9,35 +9,48 @@
             Content.Output: ~Copyable & Escapable,
             Content.Buffer: ~Copyable & ~Escapable
         {
-
-            public typealias Input = Content.Input
-            public typealias Output = Content.Output?
-            public typealias Buffer = Content.Buffer
-            public typealias Failure = Content.Failure
             public let content: Content
             public let rejected: (Failure) -> Bool
             public init(_ content: consuming Content, rejected: @escaping (Failure) -> Bool) {
                 self.content = content
                 self.rejected = rejected
             }
-            public borrowing func parse(_ input: inout Input) throws(Failure) -> Output {
-                let checkpoint = input.checkpoint
-                do throws(Failure) { return try content.parse(&input) } catch {
-                    guard rejected(error) else { throw error }
-                    input.seek(to: checkpoint)
-                    return nil
-                }
+        }
+    }
+
+    extension Parser.Choice.Coder.Optional
+    where
+        Content: ~Copyable,
+        Content.Input: ~Copyable & ~Escapable,
+        Content.Output: ~Copyable,
+        Content.Buffer: ~Copyable & ~Escapable
+    {
+        public typealias Input = Content.Input
+
+        public typealias Output = Content.Output?
+
+        public typealias Buffer = Content.Buffer
+
+        public typealias Failure = Content.Failure
+
+        public borrowing func parse(_ input: inout Input) throws(Failure) -> Output {
+            let checkpoint = input.checkpoint
+            do throws(Failure) { return try content.parse(&input) } catch {
+                guard rejected(error) else { throw error }
+                input.seek(to: checkpoint)
+                return nil
             }
-            public borrowing func serialize(
-                _ output: borrowing Output,
-                into buffer: inout Buffer
-            )
-                throws(Failure)
-            {
-                switch output {
-                case .none: return
-                case .some(let value): try content.serialize(value, into: &buffer)
-                }
+        }
+
+        public borrowing func serialize(
+            _ output: borrowing Output,
+            into buffer: inout Buffer
+        )
+            throws(Failure)
+        {
+            switch output {
+            case .none: return
+            case .some(let value): try content.serialize(value, into: &buffer)
             }
         }
     }

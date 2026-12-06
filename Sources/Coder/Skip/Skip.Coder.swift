@@ -17,10 +17,6 @@
             A.Buffer: ~Copyable & ~Escapable,
             N.Buffer: ~Copyable & ~Escapable
         {
-
-            public typealias Input = A.Input
-            public typealias Output = A.Output
-            public typealias Buffer = A.Buffer
             public let kept: A
             public let dropped: N
             public let leading: Bool
@@ -39,41 +35,61 @@
                 self.keptFailure = keptFailure
                 self.droppedFailure = droppedFailure
             }
-            @inlinable public borrowing func parse(_ input: inout Input) throws(Failure) -> Output {
-                if leading {
-                    do throws(N.Failure) { try dropped.parse(&input) } catch {
-                        throw droppedFailure(error)
-                    }
+        }
+    }
+
+    extension Skip.Coder
+    where
+        Kept: ~Copyable,
+        A: ~Copyable,
+        N: ~Copyable,
+        A.Input: ~Copyable & ~Escapable,
+        N.Input: ~Copyable & ~Escapable,
+        A.Output: ~Copyable,
+        A.Buffer: ~Copyable & ~Escapable,
+        N.Buffer: ~Copyable & ~Escapable
+    {
+        public typealias Input = A.Input
+
+        public typealias Output = A.Output
+
+        public typealias Buffer = A.Buffer
+
+        @inlinable public borrowing func parse(_ input: inout Input) throws(Failure) -> Output {
+            if leading {
+                do throws(N.Failure) { try dropped.parse(&input) } catch {
+                    throw droppedFailure(error)
                 }
-                let output: Output
-                do throws(A.Failure) { output = try kept.parse(&input) } catch {
-                    throw keptFailure(error)
-                }
-                if !leading {
-                    do throws(N.Failure) { try dropped.parse(&input) } catch {
-                        throw droppedFailure(error)
-                    }
-                }
-                return output
             }
-            @inlinable public borrowing func serialize(
-                _ output: borrowing Output,
-                into buffer: inout Buffer
-            )
-                throws(Failure)
-            {
-                if leading {
-                    do throws(N.Failure) { try dropped.serialize((), into: &buffer) } catch {
-                        throw droppedFailure(error)
-                    }
+            let output: Output
+            do throws(A.Failure) { output = try kept.parse(&input) } catch {
+                throw keptFailure(error)
+            }
+            if !leading {
+                do throws(N.Failure) { try dropped.parse(&input) } catch {
+                    throw droppedFailure(error)
                 }
-                do throws(A.Failure) { try kept.serialize(output, into: &buffer) } catch {
-                    throw keptFailure(error)
+            }
+            return output
+        }
+
+        @inlinable public borrowing func serialize(
+            _ output: borrowing Output,
+            into buffer: inout Buffer
+        )
+            throws(Failure)
+        {
+            if leading {
+                do throws(N.Failure) { try dropped.serialize((), into: &buffer) } catch {
+                    throw droppedFailure(error)
                 }
-                if !leading {
-                    do throws(N.Failure) { try dropped.serialize((), into: &buffer) } catch {
-                        throw droppedFailure(error)
-                    }
+            }
+            do throws(A.Failure) { try kept.serialize(output, into: &buffer) } catch {
+                throw keptFailure(error)
+            }
+            if !leading {
+                do throws(N.Failure) { try dropped.serialize((), into: &buffer) } catch {
+                    throw droppedFailure(error)
                 }
             }
         }

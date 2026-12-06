@@ -15,13 +15,6 @@
             Input.Failure == Never,
             Buffer.Element == Input.Element
         {
-
-            public typealias Output = Input.Element
-
-            public typealias Failure = Either<
-                Parser.First.Error, Parser.First.Where<Input>.Error
-            >
-
             @usableFromInline
             let predicate: (Input.Element) -> Bool
 
@@ -36,22 +29,35 @@
                 self.predicate = predicate
                 self.expected = expected
             }
+        }
+    }
 
-            @inlinable
-            public borrowing func parse(_ input: inout Input) throws(Failure) -> Input.Element {
-                try Parser.First.Where<Input>(expected: expected, predicate).parse(&input)
-            }
+    extension Parser.First.Coder.Where
+    where
+        Input: ~Copyable & ~Escapable
+    {
+        public typealias Output = Input.Element
 
-            @inlinable
-            public borrowing func serialize(
-                _ output: Input.Element,
-                into buffer: inout Buffer
-            ) throws(Failure) {
-                guard predicate(output) else {
-                    throw .right(.predicateFailed(expected: expected))
-                }
-                buffer.append(output)
+        public typealias Failure = Either<
+
+            Parser.First.Error, Parser.First.Where<Input>.Error
+
+        >
+
+        @inlinable
+        public borrowing func parse(_ input: inout Input) throws(Failure) -> Input.Element {
+            try Parser.First.Where<Input>(expected: expected, predicate).parse(&input)
+        }
+
+        @inlinable
+        public borrowing func serialize(
+            _ output: Input.Element,
+            into buffer: inout Buffer
+        ) throws(Failure) {
+            guard predicate(output) else {
+                throw .right(.predicateFailed(expected: expected))
             }
+            buffer.append(output)
         }
     }
 #endif

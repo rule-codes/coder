@@ -19,15 +19,6 @@
             P1.Buffer: ~Copyable & ~Escapable,
             P0.Failure: Equatable
         {
-
-            public typealias Input = P0.Input
-
-            public typealias Output = P0.Output
-
-            public typealias Buffer = P0.Buffer
-
-            public typealias Failure = P0.Failure
-
             public let p0: P0
 
             public let p1: P1
@@ -40,39 +31,59 @@
                 self.p1 = p1
                 self.absent = absent
             }
+        }
+    }
 
-            @inlinable
-            public borrowing func parse(_ input: inout Input) throws(Failure) -> Output {
-                let checkpoint = input.checkpoint
-                do throws(Failure) {
-                    return try p0.parse(&input)
-                } catch {
-                    guard error == absent else { throw error }
-                    input.seek(to: checkpoint)
-                    do throws(Failure) { return try p1.parse(&input) } catch {
-                        if error == absent { input.seek(to: checkpoint) }
-                        throw error
-                    }
+    extension Parser.Choice.Coder.Two
+    where
+        P0: ~Copyable,
+        P1: ~Copyable,
+        P0.Input: ~Copyable & ~Escapable,
+        P1.Input: ~Copyable & ~Escapable,
+        P0.Output: ~Copyable,
+        P1.Output: ~Copyable,
+        P0.Buffer: ~Copyable & ~Escapable,
+        P1.Buffer: ~Copyable & ~Escapable
+    {
+        public typealias Input = P0.Input
+
+        public typealias Output = P0.Output
+
+        public typealias Buffer = P0.Buffer
+
+        public typealias Failure = P0.Failure
+
+        @inlinable
+        public borrowing func parse(_ input: inout Input) throws(Failure) -> Output {
+            let checkpoint = input.checkpoint
+            do throws(Failure) {
+                return try p0.parse(&input)
+            } catch {
+                guard error == absent else { throw error }
+                input.seek(to: checkpoint)
+                do throws(Failure) { return try p1.parse(&input) } catch {
+                    if error == absent { input.seek(to: checkpoint) }
+                    throw error
                 }
             }
+        }
 
-            @inlinable
-            public borrowing func serialize(
-                _ output: borrowing Output,
-                into buffer: inout Buffer
-            )
-                throws(Failure)
-            {
-                let checkpoint = buffer.checkpoint
-                do throws(Failure) {
-                    try p0.serialize(output, into: &buffer)
-                } catch {
-                    guard error == absent else { throw error }
-                    buffer.seek(to: checkpoint)
-                    do throws(Failure) { try p1.serialize(output, into: &buffer) } catch {
-                        if error == absent { buffer.seek(to: checkpoint) }
-                        throw error
-                    }
+        @inlinable
+        public borrowing func serialize(
+            _ output: borrowing Output,
+            into buffer: inout Buffer
+        )
+            throws(Failure)
+        {
+            let checkpoint = buffer.checkpoint
+            do throws(Failure) {
+                try p0.serialize(output, into: &buffer)
+            } catch {
+                guard error == absent else { throw error }
+                buffer.seek(to: checkpoint)
+                do throws(Failure) { try p1.serialize(output, into: &buffer) } catch {
+                    if error == absent { buffer.seek(to: checkpoint) }
+                    throw error
                 }
             }
         }

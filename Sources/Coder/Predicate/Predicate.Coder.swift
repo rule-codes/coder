@@ -9,11 +9,6 @@
             Upstream.Input: ~Copyable & ~Escapable,
             Upstream.Buffer: ~Copyable & ~Escapable
         {
-
-            public typealias Input = Upstream.Input
-            public typealias Output = Upstream.Output
-            public typealias Buffer = Upstream.Buffer
-            public typealias Failure = Upstream.Failure
             public let predicate: Predicate<T>
             public let upstream: Upstream
             public let failure: Failure
@@ -22,20 +17,39 @@
                 self.upstream = upstream
                 self.failure = failure
             }
-            public borrowing func parse(_ input: inout Input) throws(Failure) -> Output {
-                let value = try upstream.parse(&input)
-                guard predicate(value) else { throw failure }
-                return value
-            }
-            public borrowing func serialize(
-                _ output: borrowing Output,
-                into buffer: inout Buffer
-            )
-                throws(Failure)
-            {
-                guard predicate(output) else { throw failure }
-                try upstream.serialize(output, into: &buffer)
-            }
+        }
+    }
+
+    extension Predicate.Coder
+    where
+        T: ~Copyable,
+        Upstream: ~Copyable,
+        Upstream.Output: ~Copyable,
+        Upstream.Input: ~Copyable & ~Escapable,
+        Upstream.Buffer: ~Copyable & ~Escapable
+    {
+        public typealias Input = Upstream.Input
+
+        public typealias Output = Upstream.Output
+
+        public typealias Buffer = Upstream.Buffer
+
+        public typealias Failure = Upstream.Failure
+
+        public borrowing func parse(_ input: inout Input) throws(Failure) -> Output {
+            let value = try upstream.parse(&input)
+            guard predicate(value) else { throw failure }
+            return value
+        }
+
+        public borrowing func serialize(
+            _ output: borrowing Output,
+            into buffer: inout Buffer
+        )
+            throws(Failure)
+        {
+            guard predicate(output) else { throw failure }
+            try upstream.serialize(output, into: &buffer)
         }
     }
     extension Predicate.Coder: Copyable

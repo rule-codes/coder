@@ -19,13 +19,6 @@
     {
 
         public struct Coder<Failure: Swift::Error>: Coding, ~Copyable {
-
-            public typealias Buffer = First.Buffer
-
-            public typealias Input = First.Input
-
-            public typealias Output = Pair::Pair<First.Output, Second.Output>
-
             public let first: First
 
             public let second: Second
@@ -45,39 +38,6 @@
                 self.second = second
                 self.firstFailure = firstFailure
                 self.secondFailure = secondFailure
-            }
-
-            @inlinable
-            public borrowing func parse(_ input: inout Input) throws(Failure) -> Output {
-                let firstOutput: First.Output
-                do throws(First.Failure) {
-                    firstOutput = try first.parse(&input)
-                } catch {
-                    throw firstFailure(error)
-                }
-                let secondOutput: Second.Output
-                do throws(Second.Failure) {
-                    secondOutput = try second.parse(&input)
-                } catch {
-                    throw secondFailure(error)
-                }
-                return Output(firstOutput, secondOutput)
-            }
-
-            @inlinable public borrowing func serialize(
-                _ output: borrowing Output,
-                into buffer: inout Buffer
-            )
-                throws(Failure)
-            {
-                do throws(First.Failure) { try first.serialize(output.first, into: &buffer) } catch {
-                    throw firstFailure(error)
-                }
-                do throws(Second.Failure) {
-                    try second.serialize(output.second, into: &buffer)
-                } catch {
-                    throw secondFailure(error)
-                }
             }
         }
 
@@ -104,6 +64,57 @@
             .init(first, second, \.self, \.self)
         }
 
+    }
+
+    extension Pair::Pair.Coder
+    where
+        First: ~Copyable,
+        Second: ~Copyable,
+        First.Buffer: ~Copyable & ~Escapable,
+        Second.Buffer: ~Copyable & ~Escapable,
+        First.Input: ~Copyable & ~Escapable,
+        Second.Input: ~Copyable & ~Escapable,
+        First.Output: ~Copyable,
+        Second.Output: ~Copyable
+    {
+        public typealias Buffer = First.Buffer
+
+        public typealias Input = First.Input
+
+        public typealias Output = Pair::Pair<First.Output, Second.Output>
+
+        @inlinable
+        public borrowing func parse(_ input: inout Input) throws(Failure) -> Output {
+            let firstOutput: First.Output
+            do throws(First.Failure) {
+                firstOutput = try first.parse(&input)
+            } catch {
+                throw firstFailure(error)
+            }
+            let secondOutput: Second.Output
+            do throws(Second.Failure) {
+                secondOutput = try second.parse(&input)
+            } catch {
+                throw secondFailure(error)
+            }
+            return Output(firstOutput, secondOutput)
+        }
+
+        @inlinable public borrowing func serialize(
+            _ output: borrowing Output,
+            into buffer: inout Buffer
+        )
+            throws(Failure)
+        {
+            do throws(First.Failure) { try first.serialize(output.first, into: &buffer) } catch {
+                throw firstFailure(error)
+            }
+            do throws(Second.Failure) {
+                try second.serialize(output.second, into: &buffer)
+            } catch {
+                throw secondFailure(error)
+            }
+        }
     }
 
     extension Pair::Pair.Coder: Copyable

@@ -22,11 +22,6 @@
             Separator.Input: ~Copyable & ~Escapable,
             Separator.Buffer: ~Copyable & ~Escapable
         {
-
-            public typealias Input = Operation.Input
-            public typealias Output = [Operation.Output]
-            public typealias Buffer = Operation.Buffer
-            public typealias Failure = Operation.Failure
             public let wrapped: Repetition<Bounds, Operation>
             public let separator: Separator?
             public let rejected: (Failure) -> Bool
@@ -42,69 +37,6 @@
                 self.separator = separator
                 self.rejected = rejected
                 self.failure = failure
-            }
-
-            public borrowing func parse(_ input: inout Input) throws(Failure) -> Output {
-                guard wrapped.bounds.bounds != .empty else {
-                    throw failure(.emptyBounds)
-                }
-                var output: Output = []
-                var count = Cardinal.zero
-                while wrapped.bounds.continues(after: count) {
-                    let checkpoint = input.checkpoint
-                    guard count.rawValue != UInt.max else { throw failure(.countOverflow) }
-                    let value: Operation.Output
-                    do throws(Failure) {
-                        if count != .zero {
-                            switch separator {
-                            case .some(let separator): try separator.parse(&input)
-                            case .none: break
-                            }
-                        }
-                        value = try wrapped.operation.parse(&input)
-                    } catch {
-                        guard rejected(error) else { throw error }
-                        input.seek(to: checkpoint)
-                        guard wrapped.bounds.contains(count) else {
-                            throw failure(.insufficient(actual: count))
-                        }
-                        return output
-                    }
-                    guard input.checkpoint != checkpoint else {
-                        input.seek(to: checkpoint)
-                        throw failure(.noProgress)
-                    }
-                    output.append(value)
-                    count = Cardinal(count.rawValue + 1)
-                }
-                return output
-            }
-
-            public borrowing func serialize(
-                _ output: borrowing Output,
-                into buffer: inout Buffer
-            )
-                throws(Failure)
-            {
-                guard wrapped.bounds.bounds != .empty else {
-                    throw failure(.emptyBounds)
-                }
-                let count = Cardinal(UInt(output.count))
-                guard wrapped.bounds.contains(count) else {
-                    if wrapped.bounds.continues(after: count) {
-                        throw failure(.insufficient(actual: count))
-                    }
-                    throw failure(.excessive(actual: count))
-                }
-                for index in output.indices {
-                    if index != output.startIndex {
-                        switch separator {
-                        case .some(let separator): try separator.serialize((), into: &buffer)
-                        case .none: break
-                        }
-                    }
-                    try wrapped.operation.serialize(output[index], into: &buffer)
-                }
             }
         }
 
@@ -129,6 +61,87 @@
             Separator.Buffer: ~Copyable & ~Escapable
         {
             .init(self, separator: separator, rejected: rejected, failure: failure)
+        }
+    }
+
+    extension Repetition.Coder
+    where
+        Operation: ~Copyable,
+        Operation.Input: ~Copyable & ~Escapable,
+        Operation.Buffer: ~Copyable & ~Escapable,
+        Separator: ~Copyable,
+        Separator.Input: ~Copyable & ~Escapable,
+        Separator.Buffer: ~Copyable & ~Escapable
+    {
+        public typealias Input = Operation.Input
+
+        public typealias Output = [Operation.Output]
+
+        public typealias Buffer = Operation.Buffer
+
+        public typealias Failure = Operation.Failure
+
+        public borrowing func parse(_ input: inout Input) throws(Failure) -> Output {
+            guard wrapped.bounds.bounds != .empty else {
+                throw failure(.emptyBounds)
+            }
+            var output: Output = []
+            var count = Cardinal.zero
+            while wrapped.bounds.continues(after: count) {
+                let checkpoint = input.checkpoint
+                guard count.rawValue != UInt.max else { throw failure(.countOverflow) }
+                let value: Operation.Output
+                do throws(Failure) {
+                    if count != .zero {
+                        switch separator {
+                        case .some(let separator): try separator.parse(&input)
+                        case .none: break
+                        }
+                    }
+                    value = try wrapped.operation.parse(&input)
+                } catch {
+                    guard rejected(error) else { throw error }
+                    input.seek(to: checkpoint)
+                    guard wrapped.bounds.contains(count) else {
+                        throw failure(.insufficient(actual: count))
+                    }
+                    return output
+                }
+                guard input.checkpoint != checkpoint else {
+                    input.seek(to: checkpoint)
+                    throw failure(.noProgress)
+                }
+                output.append(value)
+                count = Cardinal(count.rawValue + 1)
+            }
+            return output
+        }
+
+        public borrowing func serialize(
+            _ output: borrowing Output,
+            into buffer: inout Buffer
+        )
+            throws(Failure)
+        {
+            guard wrapped.bounds.bounds != .empty else {
+                throw failure(.emptyBounds)
+            }
+            let count = Cardinal(UInt(output.count))
+            guard wrapped.bounds.contains(count) else {
+                if wrapped.bounds.continues(after: count) {
+                    throw failure(.insufficient(actual: count))
+                }
+                throw failure(.excessive(actual: count))
+            }
+            for index in output.indices {
+                if index != output.startIndex {
+                    switch separator {
+                    case .some(let separator): try separator.serialize((), into: &buffer)
+                    case .none: break
+                    }
+                }
+                try wrapped.operation.serialize(output[index], into: &buffer)
+            }
         }
     }
 
