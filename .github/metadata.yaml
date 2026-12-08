@@ -1,8 +1,0 @@
-description: "Bidirectional codec protocol that unifies parsing and serialization into one type with a single typed-throws failure for Swift."
-topics:
-  - molecules
-  - coder
-homepage: "https://rule.codes"
-readme:
-  family: E
-class: atom
