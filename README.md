@@ -1,6 +1,6 @@
 # coder
 
-Use this package when one grammar must both parse a value from input and print it back into a buffer, so the two directions cannot drift apart. Start from `Coding`: conform with a `body` written in a `Builder` block, or as a leaf that implements `parse` and `serialize` directly, or build one from two closures with `Coder`. If you only ever read, use `Parsing` from swift-parser; if you only ever write, use `Serializing` from swift-serializer.
+Use this package when one grammar must both parse a value from input and print it back into a buffer, so the two directions cannot drift apart. Start from `Coding`: conform with a `body` written in a `Builder` block, or as a leaf that implements `parse` and `serialize` directly, or build one from two closures with `Coder`. If you only ever read, use `Parsing` from parser; if you only ever write, use `Serializing` from serializer.
 
 ## Laws
 
@@ -21,7 +21,7 @@ Use this package when one grammar must both parse a value from input and print i
 - `Always<Void>.Coder` consumes nothing and writes nothing. `Swift.Never.Coder` always fails to parse and consumes nothing.
 - `Swift.String.Coder` consumes every remaining byte and rejects input that is not valid UTF-8. `Swift.String.Coder.Lossless` parses through that text and the value's string initialiser, and prints the value's `description`.
 - `First.Where` checks its predicate before appending when printing.
-- `Swift.String.Coder`, `Swift.Optional<Wrapped>.Coder`, `Swift.Array<Element>.Coder` and `Cardinal.Coder` need no trait. Each type has one coder, and a byte form of a type is a form of that coder. The byte forms code bytes (`ArraySlice<Byte>` in, `[Byte]` out). A count is a `Cardinal` as eight bytes, little-endian (swift-binary's form). Parsing a count fails with `.ended` when fewer than eight bytes remain, and with `.exceeds` when the count is more than the bytes left after it could hold at `least` bytes a value (one by default), so a bad count never asks for a huge allocation.
+- `Swift.String.Coder`, `Swift.Optional<Wrapped>.Coder`, `Swift.Array<Element>.Coder` and `Cardinal.Coder` need no trait. Each type has one coder, and a byte form of a type is a form of that coder. The byte forms code bytes (`ArraySlice<Byte>` in, `[Byte]` out). A count is a `Cardinal` as eight bytes, little-endian (binary's form). Parsing a count fails with `.ended` when fewer than eight bytes remain, and with `.exceeds` when the count is more than the bytes left after it could hold at `least` bytes a value (one by default), so a bad count never asks for a huge allocation.
 - `Swift.String.Coder.Prefixed` writes the count of the text's UTF-8 bytes and then those bytes, and fails to parse with `.invalid` on bytes that are not UTF-8.
 - `Swift.Array<Element>.Coder` writes the count and then each value as its element coder writes it, and parses the count before reading any value.
 - `Swift.Optional<Wrapped>.Coder.Prefixed` writes one byte, 0 for nil, or 1 and then the value. Parsing fails with `.ended` on no input and `.unknown` with the byte for any flag but 0 or 1.
