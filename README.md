@@ -1,6 +1,6 @@
 # coder
 
-Use this package when one grammar must both parse a value from input and print it back into a buffer, so the two directions cannot drift apart. Start from `Coding`: conform with a `body` written in a `Builder` block, or as a leaf that implements `parse` and `serialize` directly, or build one from two closures with `Coder`. If you only ever read, use `Parsing` from parser; if you only ever write, use `Serializing` from serializer.
+Use this package when one grammar must both parse a value from input and print it back into a buffer, so the two directions cannot drift apart. Start from `Coding`: conform with a `body` written in a `Builder` block, or as a leaf that implements `parse` and `serialize` directly, or build one from two closures with `Coder`. If you only ever read, use `Parsing` from parser; if you only ever write, use `Serializing` from serializer. The Coder Macros product holds `@Named("key")` and `@Absent(value)`, the marks on a property that every record macro reads (json's `@Coded`, form's `@Form`), so one record can carry several such macros. Coder Macro Support is for the implementations of those macros: it reads a struct's stored properties, its initializer's labels, a mark's argument and a macro's options, and writes a name in snake case.
 
 ## Laws
 
@@ -25,3 +25,5 @@ Use this package when one grammar must both parse a value from input and print i
 - `Swift.String.Coder.Prefixed` writes the count of the text's UTF-8 bytes and then those bytes, and fails to parse with `.invalid` on bytes that are not UTF-8.
 - `Swift.Array<Element>.Coder` writes the count and then each value as its element coder writes it, and parses the count before reading any value.
 - `Swift.Optional<Wrapped>.Coder.Prefixed` writes one byte, 0 for nil, or 1 and then the value. Parsing fails with `.ended` on no input and `.unknown` with the byte for any flag but 0 or 1.
+- `@Named` and `@Absent` expand to nothing; a record macro reads them. A property's key is the argument of `@Named` when it has one.
+- Snake case puts an underscore before each capital letter that follows a lowercase letter or a digit, and before the last capital of a run of capitals that a lowercase letter follows; then all letters are lowercase. So `successURL` is `success_url` and `HTTPStatus` is `http_status`.

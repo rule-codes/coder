@@ -1,10 +1,15 @@
 // swift-tools-version: 6.4
+import CompilerPluginSupport
 import PackageDescription
 
 let package = Package(
     name: "coder",
     platforms: [.macOS(.v27), .iOS(.v27), .tvOS(.v27), .watchOS(.v27), .visionOS(.v27)],
-    products: [.library(name: "Coder", targets: ["Coder"])],
+    products: [
+        .library(name: "Coder", targets: ["Coder"]),
+        .library(name: "Coder Macros", targets: ["Coder Macros"]),
+        .library(name: "Coder Macro Support", targets: ["Coder Macro Support"]),
+    ],
     traits: [
         .trait(
             name: "Choice",
@@ -121,6 +126,7 @@ let package = Package(
             branch: "main",
             traits: [.trait(name: "Repetition", condition: .when(traits: ["Repetition"]))]
         ),
+        .package(url: "https://github.com/swiftlang/swift-syntax.git", "604.0.0"..<"605.0.0"),
     ],
     targets: [
         .target(
@@ -143,6 +149,27 @@ let package = Package(
                 .product(name: "Carrier", package: "carrier"),
                 .product(name: "Operation", package: "operation"),
                 .product(name: "Iterator", package: "iterator"),
+            ]
+        ),
+        .target(
+            name: "Coder Macro Support",
+            dependencies: [
+                .product(name: "SwiftSyntax", package: "swift-syntax"),
+                .product(name: "SwiftSyntaxMacros", package: "swift-syntax"),
+            ]
+        ),
+        .macro(
+            name: "Coder Macros Implementation",
+            dependencies: [
+                .product(name: "SwiftCompilerPlugin", package: "swift-syntax"),
+                .product(name: "SwiftSyntax", package: "swift-syntax"),
+                .product(name: "SwiftSyntaxMacros", package: "swift-syntax"),
+            ]
+        ),
+        .target(
+            name: "Coder Macros",
+            dependencies: [
+                .target(name: "Coder Macros Implementation")
             ]
         ),
         .testTarget(
