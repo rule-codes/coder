@@ -52,6 +52,8 @@ let package = Package(
             description: "Absorbed Operation integration",
             enabledTraits: ["Optic"]
         ),
+        .trait(name: "Macros", description: "Coder Macros, the Absent and Named markers, which take swift-syntax"),
+        .trait(name: "Syntax", description: "Coder Macro Support, which takes swift-syntax"),
         .trait(
             name: "IteratorLeaves",
             description: "Approved IteratorLeaves integration",

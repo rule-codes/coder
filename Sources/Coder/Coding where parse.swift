@@ -6,7 +6,6 @@ where
     Buffer: ~Copyable & ~Escapable
 {
 
-    /// Parses all of `input`, and throws `failure` when input is left over.
     public borrowing func parse(
         _ input: consuming Input,
         or failure: Failure

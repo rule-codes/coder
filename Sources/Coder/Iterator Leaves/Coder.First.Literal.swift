@@ -5,7 +5,6 @@
 
     extension Coder.First {
 
-        /// Matches `elements` in order when it parses, and appends them when it serializes.
         public struct Literal<
             Input: Iterator.`Protocol` & ~Copyable & ~Escapable,
             OutputBuffer: RangeReplaceableCollection

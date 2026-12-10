@@ -11,8 +11,6 @@
         Target == Source,
         Replacement == Focus
     {
-        /// Codes one case of `Source`: the prism embeds what `Content` parses, and the fold
-        /// visits the focus that `Content` serializes.
         public struct Coder<
             Input: ~Copyable & ~Escapable,
             Content: Coding & ~Copyable
