@@ -14,7 +14,7 @@ struct `Byte Tests` {
         let coder = Digit.Coder()
         var buffer: [Byte] = []
         try coder.serialize(Digit(7), into: &buffer)
-        #expect(buffer == "7")
+        #expect(buffer == [Byte](utf8: "7"))
 
         var input = buffer[...]
         #expect(try coder.parse(&input) == Digit(7))
@@ -26,16 +26,16 @@ struct `Byte Tests` {
         let coder: some Byte.Coding<Digit, Digit.Error> = Digit.Coder()
         var buffer: [Byte] = []
         try coder.serialize(Digit(4), into: &buffer)
-        #expect(buffer == "4")
+        #expect(buffer == [Byte](utf8: "4"))
     }
 
     @Test
     func `the never coder rejects every input and consumes nothing`() {
-        var input: ArraySlice<Byte> = "anything"
+        var input = [Byte](utf8: "anything")[...]
         #expect(throws: Swift::Never.Coder.Error.absent) {
             try Swift::Never.Coder().parse(&input)
         }
-        #expect(input == "anything")
+        #expect(input == [Byte](utf8: "anything")[...])
     }
 
     @Test
@@ -50,7 +50,7 @@ struct `Byte Tests` {
 
     @Test
     func `a value outside the coded range is rejected`() {
-        var input: ArraySlice<Byte> = "x"
+        var input = [Byte](utf8: "x")[...]
         #expect(throws: Digit.Error.notADigit) {
             try Digit.Coder().parse(&input)
         }

@@ -27,7 +27,7 @@ struct `String Tests` {
 
     @Test
     func `the coder reads every remaining byte`() throws(any Swift::Error) {
-        var input: ArraySlice<Byte> = "one two"
+        var input = [Byte](utf8: "one two")[...]
         #expect(try Swift::String.Coder().parse(&input) == "one two")
         #expect(input.isEmpty)
     }
@@ -47,7 +47,7 @@ struct `String Tests` {
     @Test
     func `text that is not a value of the coded type is rejected`() {
         let coder = Swift::String.Coder.Lossless<Int>()
-        var input: ArraySlice<Byte> = "x"
+        var input = [Byte](utf8: "x")[...]
         #expect(throws: Swift::String.Coder.Error.malformed) {
             try coder.parse(&input)
         }
