@@ -59,5 +59,13 @@
             }
             try Self.round(.tile(1, "a", 2, "b"), "1a2b", coder)
         }
+        @Test func `a case of a prism and its fold reads and prints its parts as one tuple`() throws {
+            let coder = Optic.Case.Coder(Optic.Case(Self.range), absent: Failure.absent) {
+                `Optic Tests`.integer
+                `Optic Tests`.marker("-")
+                `Optic Tests`.integer
+            }
+            try Self.round(.range(4, 7), "4-7", coder)
+        }
     }
 #endif
