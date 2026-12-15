@@ -67,5 +67,25 @@
             }
             try Self.round(.range(4, 7), "4-7", coder)
         }
+        @Test func `a case of two values takes its prism alone`() throws {
+            let coder = Optic.Case.Coder(Self.range, absent: Failure.absent) {
+                `Optic Tests`.integer
+                `Optic Tests`.marker("-")
+                `Optic Tests`.integer
+            }
+            try Self.round(.range(3, 5), "3-5", coder)
+            var output: Substring = ""
+            #expect(throws: Failure.absent) { try coder.serialize(.box(1, 2, 3), into: &output) }
+        }
+
+        @Test func `a case of four values takes its prism alone`() throws {
+            let coder = Optic.Case.Coder(Self.tile, absent: Failure.absent) {
+                `Optic Tests`.integer
+                `Optic Tests`.letters
+                `Optic Tests`.integer
+                `Optic Tests`.letters
+            }
+            try Self.round(.tile(8, "c", 9, "d"), "8c9d", coder)
+        }
     }
 #endif
