@@ -11,7 +11,7 @@
             Output: ~Copyable & Escapable,
             Buffer: Checkpoint.`Protocol` & ~Copyable & ~Escapable,
             Failure: Swift::Error & Equatable
-        > {}
+        >: Coder.Choice.Balanced.Building {}
     }
 
     extension Coder.Choice.Builder
@@ -24,7 +24,7 @@
         @inlinable
         public static func buildExpression<C: Coding>(
             _ coder: C
-        ) -> C
+        ) -> Coder.Choice.Balanced.Leaf<C>
         where
             C.Input == Input,
             C.Output == Output,
@@ -34,47 +34,22 @@
             C.Output: ~Copyable & Escapable,
             C.Buffer: ~Copyable & ~Escapable
         {
-            coder
+            .init(coder)
         }
 
         @inlinable
-        public static func buildPartialBlock<C: Coding>(
-            first: C
-        ) -> Coder.Choice.Deferred<C>
-        where
-            C.Input == Input,
-            C.Output == Output,
-            C.Buffer == Buffer,
-            C.Failure == Failure,
-            C.Input: ~Copyable & ~Escapable,
-            C.Output: ~Copyable & Escapable,
-            C.Buffer: ~Copyable & ~Escapable
-        {
-            .init { _ in first }
+        public static func buildPartialBlock<Next>(
+            first next: Next
+        ) -> Coder.Choice.Balanced.Top<Next> {
+            .init(next)
         }
 
         @inlinable
-        public static func buildPartialBlock<Accumulated: Coding, Next: Coding>(
-            accumulated: Coder.Choice.Deferred<Accumulated>,
+        public static func buildPartialBlock<Higher, Next>(
+            accumulated count: Coder.Choice.Balanced.Vacant<Higher>,
             next: Next
-        ) -> Coder.Choice.Deferred<Coder.Choice.Two<Accumulated, Next>>
-        where
-            Accumulated.Input == Input,
-            Accumulated.Output == Output,
-            Accumulated.Buffer == Buffer,
-            Accumulated.Failure == Failure,
-            Next.Input == Input,
-            Next.Output == Output,
-            Next.Buffer == Buffer,
-            Next.Failure == Failure,
-            Accumulated.Input: ~Copyable & ~Escapable,
-            Accumulated.Output: ~Copyable & Escapable,
-            Accumulated.Buffer: ~Copyable & ~Escapable,
-            Next.Input: ~Copyable & ~Escapable,
-            Next.Output: ~Copyable & Escapable,
-            Next.Buffer: ~Copyable & ~Escapable
-        {
-            .init { absent in Coder.Choice.Two(accumulated(absent: absent), next, absent: absent) }
+        ) -> Coder.Choice.Balanced.Full<Next, Higher> {
+            .init(next, count.higher)
         }
     }
 

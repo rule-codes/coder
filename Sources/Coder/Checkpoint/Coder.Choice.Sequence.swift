@@ -24,12 +24,12 @@
             public let absent: Failure
 
             @inlinable
-            public init(
+            public init<Count: Coder.Choice.Balanced.`Protocol`>(
                 absent: Failure,
-                @Coder.Choice.Builder<Input, Output, Buffer, Failure> _ build: () -> Coder.Choice.Deferred<Body>
-            ) {
+                @Coder.Choice.Builder<Input, Output, Buffer, Failure> _ build: () -> Count
+            ) where Count.Folded == Body {
                 self.absent = absent
-                self.body = build()(absent: absent)
+                self.body = build().folded(absent: absent)
             }
         }
     }

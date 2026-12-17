@@ -19,6 +19,43 @@
             )
         }
 
+        static func tagged(_ tag: Int, _ prefix: Character) -> Coder.Witness<Substring, Int, Substring, Failure> {
+            Coder.Witness(
+                parse: { input throws(Failure) in
+                    guard input.first == prefix else { throw .absent }
+                    input.removeFirst()
+                    return tag
+                },
+                serialize: { output, buffer throws(Failure) in
+                    guard output == tag else { throw .absent }
+                    buffer.append(prefix)
+                }
+            )
+        }
+
+        @Test func `the earliest of seven matching alternatives wins`() throws {
+            let choice = Coder.Choice.Sequence(absent: Failure.absent) {
+                Self.tagged(0, "x")
+                Self.tagged(1, "y")
+                Self.tagged(2, "z")
+                Self.tagged(3, "y")
+                Self.tagged(4, "w")
+                Self.tagged(5, "w")
+                Self.tagged(6, "v")
+            }
+            for (text, tag) in [("y", 1), ("w", 4), ("v", 6), ("x", 0)] {
+                var input = Substring(text)
+                #expect(try choice.parse(&input) == tag)
+                #expect(input.isEmpty)
+            }
+            var rest: Substring = "q"
+            #expect(throws: Failure.absent) { try choice.parse(&rest) }
+            #expect(rest == "q")
+            var output: Substring = ""
+            try choice.serialize(5, into: &output)
+            #expect(output == "w")
+        }
+
         @Test func `a chain of 32 alternatives is copyable at once`() throws {
             let numbers = [
                 Coder.Choice.Sequence(absent: Failure.absent) {
