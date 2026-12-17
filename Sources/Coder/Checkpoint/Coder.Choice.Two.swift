@@ -5,7 +5,7 @@
 
     extension Coder.Choice {
 
-        public struct Two<P0: Coding & ~Copyable, P1: Coding & ~Copyable>: Coding, ~Copyable
+        public struct Two<P0: Coding, P1: Coding>: Coding
         where
             P0.Input == P1.Input,
             P0.Output == P1.Output,
@@ -19,25 +19,18 @@
             P1.Buffer: ~Copyable & ~Escapable,
             P0.Failure: Equatable
         {
-            public let p0: P0
-
-            public let p1: P1
-
-            public let absent: Failure
+            @usableFromInline
+            let choice: Coder.Choice.Owned<P0, P1>
 
             @inlinable
-            public init(_ p0: consuming P0, _ p1: consuming P1, absent: Failure) {
-                self.p0 = p0
-                self.p1 = p1
-                self.absent = absent
+            public init(_ p0: P0, _ p1: P1, absent: P0.Failure) {
+                self.choice = .init(p0, p1, absent: absent)
             }
         }
     }
 
     extension Coder.Choice.Two
     where
-        P0: ~Copyable,
-        P1: ~Copyable,
         P0.Input: ~Copyable & ~Escapable,
         P1.Input: ~Copyable & ~Escapable,
         P0.Output: ~Copyable,
@@ -53,19 +46,15 @@
 
         public typealias Failure = P0.Failure
 
+        public var p0: P0 { choice.p0 }
+
+        public var p1: P1 { choice.p1 }
+
+        public var absent: Failure { choice.absent }
+
         @inlinable
         public borrowing func parse(_ input: inout Input) throws(Failure) -> Output {
-            let checkpoint = input.checkpoint
-            do throws(Failure) {
-                return try p0.parse(&input)
-            } catch {
-                guard error == absent else { throw error }
-                input.seek(to: checkpoint)
-                do throws(Failure) { return try p1.parse(&input) } catch {
-                    if error == absent { input.seek(to: checkpoint) }
-                    throw error
-                }
-            }
+            try choice.parse(&input)
         }
 
         @inlinable
@@ -75,29 +64,7 @@
         )
             throws(Failure)
         {
-            let checkpoint = buffer.checkpoint
-            do throws(Failure) {
-                try p0.serialize(output, into: &buffer)
-            } catch {
-                guard error == absent else { throw error }
-                buffer.seek(to: checkpoint)
-                do throws(Failure) { try p1.serialize(output, into: &buffer) } catch {
-                    if error == absent { buffer.seek(to: checkpoint) }
-                    throw error
-                }
-            }
+            try choice.serialize(output, into: &buffer)
         }
     }
-
-    extension Coder.Choice.Two: Copyable
-    where
-        P0: Coding & Copyable,
-        P1: Coding & Copyable,
-        P0.Input: Checkpoint.`Protocol` & ~Copyable & ~Escapable,
-        P1.Input: ~Copyable & ~Escapable,
-        P0.Output: ~Copyable & Escapable,
-        P1.Output: ~Copyable & Escapable,
-        P0.Buffer: Checkpoint.`Protocol` & ~Copyable & ~Escapable,
-        P1.Buffer: ~Copyable & ~Escapable
-    {}
 #endif
