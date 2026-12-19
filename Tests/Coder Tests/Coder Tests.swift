@@ -362,7 +362,7 @@
             some Coding & Parsing<Substring, String, Domain>
                 & Serializing<String, Substring, Domain>
         {
-            Constant("tag").mapFailure { _ in Domain.malformed }
+            Constant("tag").failure { _ in Domain.malformed }
         }
     }
 

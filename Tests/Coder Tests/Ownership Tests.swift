@@ -79,7 +79,7 @@ extension LinearCoder {
             func scope() {
                 let mapped = LinearCoder(resource: Resource(counter: counter))
                     .map(to: { $0.value }, from: { LinearValue(value: $0) })
-                    .mapFailure { (never: Never) -> Failure in never }
+                    .failure { (never: Never) -> Failure in never }
                 var input: ArraySlice<UInt8> = [9]
                 var output: [UInt8] = []
                 do throws(Failure) {
