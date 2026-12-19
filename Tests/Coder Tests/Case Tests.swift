@@ -2,7 +2,7 @@
     import Coder
     import Testing
 
-    @Suite struct `Optic.Case.Coder Pair Tests` {
+    @Suite struct `Case Tests` {
         typealias Failure = `Optic Tests`.Failure
 
         enum Span: Equatable {
