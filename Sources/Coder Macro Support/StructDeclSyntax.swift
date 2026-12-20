@@ -9,10 +9,10 @@
                 else { return [] }
                 return variable.bindings.compactMap { binding in
                     guard binding.accessorBlock == nil,
-                        let name = binding.pattern.as(IdentifierPatternSyntax.self)?.identifier.trimmedDescription,
+                        let token = binding.pattern.as(IdentifierPatternSyntax.self)?.identifier,
                         let type = binding.typeAnnotation?.type.trimmed
                     else { return nil }
-                    return (name: name, type: type, attributes: variable.attributes)
+                    return (name: token.bare, type: type, attributes: variable.attributes)
                 }
             }
         }
@@ -22,10 +22,10 @@
                 .compactMap { $0.decl.as(InitializerDeclSyntax.self)?.signature.parameterClause.parameters }
                 .first { parameters in
                     parameters.count == names.count
-                        && zip(parameters, names).allSatisfy { ($0.secondName ?? $0.firstName).text == $1 }
+                        && zip(parameters, names).allSatisfy { ($0.secondName ?? $0.firstName).bare == $1 }
                 }
             guard let declared else { return names }
-            return declared.map { $0.firstName.tokenKind == .wildcard ? nil : $0.firstName.text }
+            return declared.map { $0.firstName.tokenKind == .wildcard ? nil : $0.firstName.bare }
         }
     }
 #endif
