@@ -92,14 +92,14 @@
                 Benchmark.consume(Doubling.Coder(Self.integer))
             }
             Self.record("Operation._Application.Coder.parse(_:)", expected: 0) {
-                do {
+                do throws(CancellationError) {
                     Benchmark.consume(try Self.application.parse(&input))
                 } catch {
                     Benchmark.consume(error)
                 }
             }
             Self.record("Operation._Application.Coder.serialize(_:into:)", expected: 0) {
-                do {
+                do throws(CancellationError) {
                     Benchmark.consume(try Self.application.serialize(output, into: &buffer))
                 } catch {
                     Benchmark.consume(error)
@@ -180,14 +180,14 @@
             var input = 1
             var buffer = 0
             Self.record("Optic.Case.Coder.parse(_:)", expected: 0) {
-                do {
+                do throws(CancellationError) {
                     Benchmark.consume(try coder.parse(&input))
                 } catch {
                     Benchmark.consume(error)
                 }
             }
             Self.record("Optic.Case.Coder.serialize(_:into:)", expected: 0) {
-                do {
+                do throws(CancellationError) {
                     Benchmark.consume(try coder.serialize(output, into: &buffer))
                 } catch {
                     Benchmark.consume(error)

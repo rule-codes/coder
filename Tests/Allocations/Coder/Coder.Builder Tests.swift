@@ -98,14 +98,14 @@
                 Benchmark.consume(either.coder())
             }
             Self.record("Either.Coder.parse(_:)", expected: 0) {
-                do {
+                do throws(Either<CancellationError, Refusal>) {
                     Benchmark.consume(try coder.parse(&input))
                 } catch {
                     Benchmark.consume(error)
                 }
             }
             Self.record("Either.Coder.serialize(_:into:)", expected: 0) {
-                do {
+                do throws(Either<CancellationError, Refusal>) {
                     Benchmark.consume(try coder.serialize(1, into: &buffer))
                 } catch {
                     Benchmark.consume(error)
@@ -135,14 +135,14 @@
                 )
             }
             Self.record("Pair::Pair.Coder.parse(_:)", expected: 0) {
-                do {
+                do throws(CancellationError) {
                     Benchmark.consume(try coder.parse(&input))
                 } catch {
                     Benchmark.consume(error)
                 }
             }
             Self.record("Pair::Pair.Coder.serialize(_:into:)", expected: 0) {
-                do {
+                do throws(CancellationError) {
                     Benchmark.consume(try coder.serialize(output, into: &buffer))
                 } catch {
                     Benchmark.consume(error)
@@ -190,14 +190,14 @@
                 )
             }
             Self.record("Skip.Coder.parse(_:)", expected: 0) {
-                do {
+                do throws(CancellationError) {
                     Benchmark.consume(try coder.parse(&input))
                 } catch {
                     Benchmark.consume(error)
                 }
             }
             Self.record("Skip.Coder.serialize(_:into:)", expected: 0) {
-                do {
+                do throws(CancellationError) {
                     Benchmark.consume(try coder.serialize(1, into: &buffer))
                 } catch {
                     Benchmark.consume(error)

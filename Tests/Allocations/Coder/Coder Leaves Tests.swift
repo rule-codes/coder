@@ -38,7 +38,7 @@
         func `Coding.parse(_:or:) makes no allocation`() {
             let input: Slice = [1]
             Self.record("Coding.parse(_:or:)", expected: 0) {
-                do {
+                do throws(Refusal) {
                     Benchmark.consume(try Self.bytes.parse(input, or: .absent))
                 } catch {
                     Benchmark.consume(error)
@@ -73,14 +73,14 @@
             }
             Self.record("Repetition.Coder.parse(_:)", expected: 1) {
                 input = [1]
-                do {
+                do throws(Refusal) {
                     Benchmark.consume(try coder.parse(&input))
                 } catch {
                     Benchmark.consume(error)
                 }
             }
             Self.record("Repetition.Coder.serialize(_:into:)", expected: 0) {
-                do {
+                do throws(Refusal) {
                     Benchmark.consume(try coder.serialize(output, into: &buffer))
                 } catch {
                     Benchmark.consume(error)
@@ -97,14 +97,14 @@
                 Benchmark.consume(Predicate<Int>.Coder(.always, Self.integer, failure: CancellationError()))
             }
             Self.record("Predicate.Coder.parse(_:)", expected: 0) {
-                do {
+                do throws(CancellationError) {
                     Benchmark.consume(try coder.parse(&input))
                 } catch {
                     Benchmark.consume(error)
                 }
             }
             Self.record("Predicate.Coder.serialize(_:into:)", expected: 0) {
-                do {
+                do throws(CancellationError) {
                     Benchmark.consume(try coder.serialize(1, into: &buffer))
                 } catch {
                     Benchmark.consume(error)
@@ -125,7 +125,7 @@
             }
             Self.record("Coder.First.Element.parse(_:)", expected: 0) {
                 input = Elements(Self.elements.makeIterator())
-                do {
+                do throws(Coder.First.Element<Elements, [UInt8]>.Failure) {
                     Benchmark.consume(try element.parse(&input))
                 } catch {
                     Benchmark.consume(error)
@@ -140,7 +140,7 @@
             }
             Self.record("Coder.First.Literal.parse(_:)", expected: 0) {
                 input = Elements(Self.elements.makeIterator())
-                do {
+                do throws(Coder.First.Literal<Elements, [UInt8]>.Failure) {
                     Benchmark.consume(try literal.parse(&input))
                 } catch {
                     Benchmark.consume(error)
@@ -155,7 +155,7 @@
             }
             Self.record("Coder.First.Where.parse(_:)", expected: 0) {
                 input = Elements(Self.elements.makeIterator())
-                do {
+                do throws(Coder.First.Where<Elements, [UInt8]>.Failure) {
                     Benchmark.consume(try matching.parse(&input))
                 } catch {
                     Benchmark.consume(error)
@@ -163,7 +163,7 @@
             }
             Self.record("Coder.First.Where.serialize(_:into:)", expected: 0) {
                 buffer.removeAll(keepingCapacity: true)
-                do {
+                do throws(Coder.First.Where<Elements, [UInt8]>.Failure) {
                     Benchmark.consume(try matching.serialize(1, into: &buffer))
                 } catch {
                     Benchmark.consume(error)
@@ -181,14 +181,14 @@
             var wire: [Byte] = []
             wire.reserveCapacity(64)
             Self.record("Swift::Optional.Coder.parse(_:)", expected: 0) {
-                do {
+                do throws(Swift.Optional<Infallible>.Coder.Failure) {
                     Benchmark.consume(try coder.parse(&input))
                 } catch {
                     Benchmark.consume(error)
                 }
             }
             Self.record("Swift::Optional.Coder.serialize(_:into:)", expected: 0) {
-                do {
+                do throws(Swift.Optional<Infallible>.Coder.Failure) {
                     Benchmark.consume(try coder.serialize(1, into: &buffer))
                 } catch {
                     Benchmark.consume(error)
@@ -199,7 +199,7 @@
             }
             Self.record("Swift::Optional.Coder.Prefixed.parse(_:)", expected: 0) {
                 bytes = [Byte(bitPattern: 1), Byte(bitPattern: 1)][...]
-                do {
+                do throws(Swift.Optional<Wire>.Coder.Prefixed.Failure) {
                     Benchmark.consume(try prefixed.parse(&bytes))
                 } catch {
                     Benchmark.consume(error)
@@ -207,7 +207,7 @@
             }
             Self.record("Swift::Optional.Coder.Prefixed.serialize(_:into:)", expected: 0) {
                 wire.removeAll(keepingCapacity: true)
-                do {
+                do throws(Swift.Optional<Wire>.Coder.Prefixed.Failure) {
                     Benchmark.consume(try prefixed.serialize(1, into: &wire))
                 } catch {
                     Benchmark.consume(error)
@@ -228,7 +228,7 @@
             }
             Self.record("Swift::Array.Coder.parse(_:)", expected: 1) {
                 bytes = encoded
-                do {
+                do throws(Swift.Array<Wire>.Coder.Failure) {
                     Benchmark.consume(try coder.parse(&bytes))
                 } catch {
                     Benchmark.consume(error)
@@ -236,7 +236,7 @@
             }
             Self.record("Swift::Array.Coder.serialize(_:into:)", expected: 0) {
                 wire.removeAll(keepingCapacity: true)
-                do {
+                do throws(Swift.Array<Wire>.Coder.Failure) {
                     Benchmark.consume(try coder.serialize(output, into: &wire))
                 } catch {
                     Benchmark.consume(error)
@@ -280,28 +280,28 @@
                 )
             }
             Self.record("Map.Coder.parse(_:)", expected: 0) {
-                do {
+                do throws(CancellationError) {
                     Benchmark.consume(try coder.parse(&input))
                 } catch {
                     Benchmark.consume(error)
                 }
             }
             Self.record("Map.Coder.serialize(_:into:)", expected: 0) {
-                do {
+                do throws(CancellationError) {
                     Benchmark.consume(try coder.serialize(1, into: &buffer))
                 } catch {
                     Benchmark.consume(error)
                 }
             }
             Self.record("Map.Error.Coder.parse(_:)", expected: 0) {
-                do {
+                do throws(Refusal) {
                     Benchmark.consume(try failure.parse(&input))
                 } catch {
                     Benchmark.consume(error)
                 }
             }
             Self.record("Map.Error.Coder.serialize(_:into:)", expected: 0) {
-                do {
+                do throws(Refusal) {
                     Benchmark.consume(try failure.serialize(1, into: &buffer))
                 } catch {
                     Benchmark.consume(error)
@@ -331,14 +331,14 @@
                 Benchmark.consume(Optic<Int, Int, Int, Int>.Isomorphism.Coder<Integer>(Self.integer, isomorphism))
             }
             Self.record("Optic.Isomorphism.Coder.parse(_:)", expected: 0) {
-                do {
+                do throws(CancellationError) {
                     Benchmark.consume(try mapped.parse(&input))
                 } catch {
                     Benchmark.consume(error)
                 }
             }
             Self.record("Optic.Isomorphism.Coder.serialize(_:into:)", expected: 0) {
-                do {
+                do throws(CancellationError) {
                     Benchmark.consume(try mapped.serialize(1, into: &buffer))
                 } catch {
                     Benchmark.consume(error)
@@ -355,14 +355,14 @@
                 )
             }
             Self.record("Optic.Adapter.Coder.parse(_:)", expected: 0) {
-                do {
+                do throws(CancellationError) {
                     Benchmark.consume(try adapted.parse(&input))
                 } catch {
                     Benchmark.consume(error)
                 }
             }
             Self.record("Optic.Adapter.Coder.serialize(_:into:)", expected: 0) {
-                do {
+                do throws(CancellationError) {
                     Benchmark.consume(try adapted.serialize(1, into: &buffer))
                 } catch {
                     Benchmark.consume(error)

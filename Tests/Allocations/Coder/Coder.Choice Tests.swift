@@ -73,14 +73,14 @@
                 Benchmark.consume(Coder.Choice.Two(Self.alternative, Self.alternative, absent: Refusal.absent))
             }
             Self.record("Coder.Choice.Two.parse(_:)", expected: 0) {
-                do {
+                do throws(Refusal) {
                     Benchmark.consume(try two.parse(&input))
                 } catch {
                     Benchmark.consume(error)
                 }
             }
             Self.record("Coder.Choice.Two.serialize(_:into:)", expected: 0) {
-                do {
+                do throws(Refusal) {
                     Benchmark.consume(try two.serialize(1, into: &buffer))
                 } catch {
                     Benchmark.consume(error)
@@ -105,14 +105,14 @@
                 )
             }
             Self.record("Coder.Choice.Sequence.parse(_:)", expected: 0) {
-                do {
+                do throws(Refusal) {
                     Benchmark.consume(try sequence.parse(&input))
                 } catch {
                     Benchmark.consume(error)
                 }
             }
             Self.record("Coder.Choice.Sequence.serialize(_:into:)", expected: 0) {
-                do {
+                do throws(Refusal) {
                     Benchmark.consume(try sequence.serialize(1, into: &buffer))
                 } catch {
                     Benchmark.consume(error)
@@ -132,14 +132,14 @@
                 Benchmark.consume(Self.alternative.optional(rejected: { $0 == .absent }))
             }
             Self.record("Coder.Choice.Optional.parse(_:)", expected: 0) {
-                do {
+                do throws(Refusal) {
                     Benchmark.consume(try optional.parse(&input))
                 } catch {
                     Benchmark.consume(error)
                 }
             }
             Self.record("Coder.Choice.Optional.serialize(_:into:)", expected: 0) {
-                do {
+                do throws(Refusal) {
                     Benchmark.consume(try optional.serialize(1, into: &buffer))
                 } catch {
                     Benchmark.consume(error)
