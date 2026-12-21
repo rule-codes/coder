@@ -12,9 +12,11 @@
 
             public let adapter: Optic<Source, Source, Focus, Focus>.Adapter<ForwardFailure, BackwardFailure>
 
-            public let forwardFailure: (ForwardFailure) -> Upstream.Failure
-
-            public let backwardFailure: (BackwardFailure) -> Upstream.Failure
+            public let failure:
+                (
+                    forward: (ForwardFailure) -> Upstream.Failure,
+                    backward: (BackwardFailure) -> Upstream.Failure
+                )
 
             @inlinable public init(
                 _ upstream: consuming Upstream,
@@ -24,8 +26,7 @@
             ) {
                 self.upstream = upstream
                 self.adapter = adapter
-                self.forwardFailure = forwardFailure
-                self.backwardFailure = backwardFailure
+                self.failure = (forward: forwardFailure, backward: backwardFailure)
             }
         }
     }
@@ -50,7 +51,7 @@
             do throws(ForwardFailure) {
                 return try adapter.forward(value)
             } catch {
-                throw forwardFailure(error)
+                throw failure.forward(error)
             }
         }
 
@@ -64,7 +65,7 @@
             do throws(BackwardFailure) {
                 value = try adapter.backward(copy output)
             } catch {
-                throw backwardFailure(error)
+                throw failure.backward(error)
             }
             try upstream.serialize(value, into: &buffer)
         }
