@@ -18,14 +18,19 @@
 
         typealias Built = Coder.Builder<Int, Int>
 
+        // SAFETY: built once and never mutated; the serialized counted calls only read it.
         nonisolated(unsafe) static let integer = Integer(parse: { _ in 1 }, serialize: { _, _ in })
 
+        // SAFETY: built once and never mutated; the serialized counted calls only read it.
         nonisolated(unsafe) static let refused = Refused(parse: { _ in 1 }, serialize: { _, _ in })
 
+        // SAFETY: built once and never mutated; the serialized counted calls only read it.
         nonisolated(unsafe) static let infallible = Infallible(parse: { _ in 1 }, serialize: { _, _ in })
 
+        // SAFETY: built once and never mutated; the serialized counted calls only read it.
         nonisolated(unsafe) static let unit = Unit(parse: { _ in () }, serialize: { _, _ in })
 
+        // SAFETY: built once and never mutated; the serialized counted calls only read it.
         nonisolated(unsafe) static let infallibleUnit = InfallibleUnit(parse: { _ in () }, serialize: { _, _ in })
 
         static let partialBlock = "Coder.Builder.buildPartialBlock(accumulated: A, next: N)"

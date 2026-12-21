@@ -63,24 +63,31 @@
             }
         }
 
+        // SAFETY: built once and never mutated; the serialized counted calls only read it.
         nonisolated(unsafe) static let callCase = Call.cases.doubled
 
+        // SAFETY: built once and never mutated; the serialized counted calls only read it.
         nonisolated(unsafe) static let pairPrism = PairOptic.Prism(match: { _ in .right((1, 2)) }, embed: { _ in 0 })
 
+        // SAFETY: built once and never mutated; the serialized counted calls only read it.
         nonisolated(unsafe) static let pairFold = PairOptic.Fold { _, body in
             body((1, 2))
             return true
         }
 
+        // SAFETY: built once and never mutated; the serialized counted calls only read it.
         nonisolated(unsafe) static let numberPrism = Optic<Int, Int, Int, Int>.Prism(match: { .right($0) }, embed: { $0 })
 
+        // SAFETY: built once and never mutated; the serialized counted calls only read it.
         nonisolated(unsafe) static let numberFold = Optic<Int, Int, Int, Int>.Fold { number, body in
             body(number)
             return true
         }
 
+        // SAFETY: built once and never mutated; the serialized counted calls only read it.
         nonisolated(unsafe) static let pairCase = PairOptic.Case(prism: Self.pairPrism, fold: Self.pairFold)
 
+        // SAFETY: built once and never mutated; the serialized counted calls only read it.
         nonisolated(unsafe) static let application = Doubling.Coder(Self.integer)
 
         @Test
