@@ -176,33 +176,33 @@
 
         @Test
         func `Swift.Optional.Coder makes no allocation`() {
-            let coder = Swift.Optional<Infallible>.Coder(Self.infallible)
-            let prefixed = Swift.Optional<Wire>.Coder.Prefixed(Self.wire)
+            let coder = (Infallible?).Coder(Self.infallible)
+            let prefixed = (Wire?).Coder.Prefixed(Self.wire)
             var input = 1
             var buffer = 0
             var bytes: ArraySlice<Byte> = [Byte(bitPattern: 1), Byte(bitPattern: 1)]
             var wire: [Byte] = []
             wire.reserveCapacity(64)
             Self.record("Swift::Optional.Coder.parse(_:)", expected: 0) {
-                do throws(Swift.Optional<Infallible>.Coder.Failure) {
+                do throws((Infallible?).Coder.Failure) {
                     Benchmark.consume(try coder.parse(&input))
                 } catch {
                     Benchmark.consume(error)
                 }
             }
             Self.record("Swift::Optional.Coder.serialize(_:into:)", expected: 0) {
-                do throws(Swift.Optional<Infallible>.Coder.Failure) {
+                do throws((Infallible?).Coder.Failure) {
                     Benchmark.consume(try coder.serialize(1, into: &buffer))
                 } catch {
                     Benchmark.consume(error)
                 }
             }
             Self.record("Swift::Optional.Coder.Prefixed.init(_:)", expected: 0) {
-                Benchmark.consume(Swift.Optional<Wire>.Coder.Prefixed(Self.wire))
+                Benchmark.consume((Wire?).Coder.Prefixed(Self.wire))
             }
             Self.record("Swift::Optional.Coder.Prefixed.parse(_:)", expected: 0) {
                 bytes = [Byte(bitPattern: 1), Byte(bitPattern: 1)][...]
-                do throws(Swift.Optional<Wire>.Coder.Prefixed.Failure) {
+                do throws((Wire?).Coder.Prefixed.Failure) {
                     Benchmark.consume(try prefixed.parse(&bytes))
                 } catch {
                     Benchmark.consume(error)
@@ -210,7 +210,7 @@
             }
             Self.record("Swift::Optional.Coder.Prefixed.serialize(_:into:)", expected: 0) {
                 wire.removeAll(keepingCapacity: true)
-                do throws(Swift.Optional<Wire>.Coder.Prefixed.Failure) {
+                do throws((Wire?).Coder.Prefixed.Failure) {
                     Benchmark.consume(try prefixed.serialize(1, into: &wire))
                 } catch {
                     Benchmark.consume(error)
@@ -220,18 +220,18 @@
 
         @Test
         func `Swift.Array.Coder makes at most one allocation`() {
-            let coder = Swift.Array<Wire>.Coder(Self.wire)
+            let coder = [Wire].Coder(Self.wire)
             let output = [1, 2]
             let encoded: ArraySlice<Byte> = [Byte(bitPattern: 2), Byte(bitPattern: 0)]
             var bytes = encoded
             var wire: [Byte] = []
             wire.reserveCapacity(64)
             Self.record("Swift::Array.Coder.init(_:least:)", expected: 0) {
-                Benchmark.consume(Swift.Array<Wire>.Coder(Self.wire, least: .one))
+                Benchmark.consume([Wire].Coder(Self.wire, least: .one))
             }
             Self.record("Swift::Array.Coder.parse(_:)", expected: 1) {
                 bytes = encoded
-                do throws(Swift.Array<Wire>.Coder.Failure) {
+                do throws([Wire].Coder.Failure) {
                     Benchmark.consume(try coder.parse(&bytes))
                 } catch {
                     Benchmark.consume(error)
@@ -239,7 +239,7 @@
             }
             Self.record("Swift::Array.Coder.serialize(_:into:)", expected: 0) {
                 wire.removeAll(keepingCapacity: true)
-                do throws(Swift.Array<Wire>.Coder.Failure) {
+                do throws([Wire].Coder.Failure) {
                     Benchmark.consume(try coder.serialize(output, into: &wire))
                 } catch {
                     Benchmark.consume(error)
