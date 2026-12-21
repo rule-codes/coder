@@ -1,7 +1,7 @@
-import SwiftCompilerPlugin
-import SwiftSyntaxMacros
-
 #if Macros
+    import SwiftCompilerPlugin
+    import SwiftSyntaxMacros
+
     @main
     struct Plugin: CompilerPlugin {
         let providingMacros: [any Macro.Type] = [
@@ -10,8 +10,9 @@ import SwiftSyntaxMacros
         ]
     }
 #else
-    @main
-    struct Plugin: CompilerPlugin {
-        let providingMacros: [any Macro.Type] = []
+    @main enum Plugin {}
+
+    extension Plugin {
+        static func main() {}
     }
 #endif
