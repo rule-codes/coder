@@ -1,6 +1,5 @@
 #if Optic
     public import Optic
-    public import Map
 
     extension Coding
     where
@@ -12,8 +11,8 @@
 
         @inlinable public consuming func map<Focus>(
             _ isomorphism: Optic<Output, Output, Focus, Focus>.Isomorphism
-        ) -> Map<Output, Focus, Failure>.Coder<Self> {
-            map(to: { isomorphism.forward($0) }, from: { isomorphism.backward(copy $0) })
+        ) -> Optic<Output, Output, Focus, Focus>.Isomorphism.Coder<Self> {
+            .init(self, isomorphism)
         }
 
         @inlinable
@@ -25,19 +24,8 @@
             _ adapter: Optic<Output, Output, Focus, Focus>.Adapter<ForwardFailure, BackwardFailure>,
             forwardFailure: @escaping (ForwardFailure) -> Failure,
             backwardFailure: @escaping (BackwardFailure) -> Failure
-        ) -> Map<Output, Focus, Failure>.Coder<Self> {
-            map(
-                to: { value throws(Failure) in
-                    do throws(ForwardFailure) { return try adapter.forward(value) } catch {
-                        throw forwardFailure(error)
-                    }
-                },
-                from: { value throws(Failure) in
-                    do throws(BackwardFailure) { return try adapter.backward(copy value) } catch {
-                        throw backwardFailure(error)
-                    }
-                }
-            )
+        ) -> Optic<Output, Output, Focus, Focus>.Adapter<ForwardFailure, BackwardFailure>.Coder<Self> {
+            .init(self, adapter, forwardFailure: forwardFailure, backwardFailure: backwardFailure)
         }
 
         @inlinable
@@ -51,7 +39,7 @@
             >,
             forwardFailure: @escaping (ForwardFailure) -> Failure,
             backwardFailure: @escaping (BackwardFailure) -> Failure
-        ) -> Map<Output, Focus, Failure>.Coder<Self> {
+        ) -> Optic<Output, Output, Focus, Focus>.Adapter<ForwardFailure, BackwardFailure>.Coder<Self> {
             map(partial.adapter, forwardFailure: forwardFailure, backwardFailure: backwardFailure)
         }
     }
