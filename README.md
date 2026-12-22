@@ -1,29 +1,190 @@
 # coder
 
-Use this package when one grammar must both parse a value from input and print it back into a buffer, so the two directions cannot drift apart. Start from `Coding`: conform with a `body` written in a `Builder` block, or as a leaf that implements `parse` and `serialize` directly, or build one from two closures with `Coder`. If you only ever read, use `Parsing` from parser; if you only ever write, use `Serializing` from serializer. The Coder Macros product holds `@Named("key")` and `@Absent(value)`, the marks on a property that every record macro reads (json's `@Coded`, form's `@Form`), so one record can carry several such macros. Coder Macro Support is for the implementations of those macros: it reads a struct's stored properties, its initializer's labels, a mark's argument and a macro's options, and writes a name in snake case.
+Use this package when one grammar must both parse a value from input and print it back into a buffer, so the two directions cannot drift apart.
 
-## Laws
+Class: atom.
 
-- A `Builder` block runs its components in written order, in both directions. A component whose output is `Void` reads and writes its spelling but adds nothing to the output; two value components pair, nesting to the left.
-- A leaf coder (one with no `body`) must implement both `parse` and `serialize`. Reading its `body` traps.
-- Failures do not roll back by default. A coder that fails leaves consumed input consumed and written output written. Only `OneOf.Sequence`, `OneOf.Two`, `OneOf.Optional` and `Repetition<Bounds, Operation>.Coder<Separator>` restore, and only for a failure they classify as a rejection.
-- Rejection versus fatal failure: `OneOf.Sequence` and `OneOf.Two` treat a failure equal to their `absent` value as a rejection; `OneOf.Optional` and `Repetition<Bounds, Operation>.Coder<Separator>` ask their `rejected` closure. A rejection restores the input or buffer to the checkpoint taken before the attempt. Any other failure propagates at once, without restoring and without trying later alternatives.
-- `OneOf.Sequence` tries alternatives in written order, for parsing and for printing, and the first that does not reject wins. Printing therefore uses the first alternative that accepts the value. When every alternative rejects, it restores to before the whole choice and throws `absent`, even if the alternatives had written something.
-- `Case` printing throws its `absent` value, writing nothing, when the value is not its case.
-- `OneOf.Optional` parses a rejection as `nil` and consumes nothing. Printing `nil` writes nothing. Printing a present value that fails throws that failure; it is never turned into absence.
-- `Repetition<Bounds, Operation>.Coder<Separator>` parsing is greedy. It stops at the bound's maximum without reading further, so the rest of the input is left for the next coder rather than rejected. It stops at the first rejected element and restores both that element and the separator before it. Elements already accepted stay consumed. If it stopped with fewer than the minimum, it fails. An element that succeeds without consuming input fails the repetition instead of looping, and the input is restored. Separators are read and written only between elements.
-- `Repetition<Bounds, Operation>.Coder<Separator>` and the `Parser::Many` serializers check the element count against the bounds before writing anything. Empty bounds fail both directions before any work.
-- With the Choice trait, `Parser::OneOf.Two` prints each alternative into a fresh staging buffer. It appends what was staged only if that alternative succeeds or fails without rejecting. When both reject, nothing is written.
-- `Predicate<T>.Coder<Upstream>` checks in both directions. A parse consumes the value before the check, so a failed check leaves that input consumed. Printing checks before writing.
-- Mapping (`map`, `Map<Source, Target, Failure>.Coder<Upstream>`) applies `forward` after parsing and `backward` before printing. A round trip holds only where the conversion's own laws hold, and only up to normalisation: printing a parsed value gives the canonical spelling, not the original one (`007` prints as `7`).
-- `parseAll` succeeds only if the coder consumes the whole input. If the parse succeeds but leaves input, it throws the failure it was given; a parse that fails throws its own failure.
-- An `if` in a `Builder` block fixes its branch when the coder is built; the branches are not tried as alternatives. Without an `else`, the absent branch parses `nil` and consumes nothing. Printing fails, writing nothing, when the value's presence does not match the branch's. `Either.Coder` tags each branch's failure with the side it came from.
-- `Always<Void>.Coder` consumes nothing and writes nothing. `Swift.Never.Coder` always fails to parse and consumes nothing.
-- `Swift.String.Coder` consumes every remaining byte and rejects input that is not valid UTF-8. `Swift.String.Coder.Lossless` parses through that text and the value's string initialiser, and prints the value's `description`.
-- `First.Where` checks its predicate before appending when printing.
-- `Swift.String.Coder`, `Swift.Optional<Wrapped>.Coder`, `Swift.Array<Element>.Coder` and `Cardinal.Coder` need no trait. Each type has one coder, and a byte form of a type is a form of that coder. The byte forms code bytes (`ArraySlice<Byte>` in, `[Byte]` out). A count is a `Cardinal` as eight bytes, little-endian (binary's form). Parsing a count fails with `.ended` when fewer than eight bytes remain, and with `.exceeds` when the count is more than the bytes left after it could hold at `least` bytes a value (one by default), so a bad count never asks for a huge allocation.
-- `Swift.String.Coder.Prefixed` writes the count of the text's UTF-8 bytes and then those bytes, and fails to parse with `.invalid` on bytes that are not UTF-8.
-- `Swift.Array<Element>.Coder` writes the count and then each value as its element coder writes it, and parses the count before reading any value.
-- `Swift.Optional<Wrapped>.Coder.Prefixed` writes one byte, 0 for nil, or 1 and then the value. Parsing fails with `.ended` on no input and `.unknown` with the byte for any flag but 0 or 1.
-- `@Named` and `@Absent` expand to nothing; a record macro reads them. A property's key is the argument of `@Named` when it has one.
-- Snake case puts an underscore before each capital letter that follows a lowercase letter or a digit, and before the last capital of a run of capitals that a lowercase letter follows; then all letters are lowercase. So `successURL` is `success_url` and `HTTPStatus` is `http_status`.
+Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence), from €1,000 a year.
+
+## Install
+
+- `.package(url: "https://github.com/rule-codes/coder", branch: "main")`
+- `.product(name: "Coder", package: "coder")`
+- `.product(name: "Coder Macros", package: "coder")`
+- `.product(name: "Coder Macro Support", package: "coder")`
+
+## Products
+
+- `Coder` (library)
+- `Coder Macros` (library)
+- `Coder Macro Support` (library)
+
+## Traits
+
+- `Choice`
+- `Always`
+- `Either`
+- `Pair`
+- `Skip`
+- `Map`
+- `Optic`
+- `Repetition`
+- `Predicate`
+- `Checkpoint`
+- `Byte`
+- `Carrier`
+- `Operation`
+- `Macros`
+- `Syntax`
+- `IteratorLeaves`
+
+## Platforms
+
+- macOS 27
+- iOS 27
+- tvOS 27
+- watchOS 27
+- visionOS 27
+
+## Interface
+
+### Coder
+
+- `Always.Coder` (struct)
+- `Always.Coder.Failure` (typealias)
+- `Always.Coder.Output` (typealias)
+- `Array.Coder` (struct)
+- `Array.Coder.Buffer` (typealias)
+- `Array.Coder.Error` (enum)
+- `Array.Coder.Failure` (typealias)
+- `Array.Coder.Input` (typealias)
+- `Array.Coder.Output` (typealias)
+- `Byte.Coding` (typealias)
+- `Cardinal.Coder` (struct)
+- `Cardinal.Coder.Buffer` (typealias)
+- `Cardinal.Coder.Error` (enum)
+- `Cardinal.Coder.Failure` (typealias)
+- `Cardinal.Coder.Input` (typealias)
+- `Cardinal.Coder.Output` (typealias)
+- `Coder` (enum)
+- `Coder.Builder` (struct)
+- `Coder.Choice` (enum)
+- `Coder.Choice.Balanced` (enum)
+- `Coder.Choice.Balanced.Building` (protocol)
+- `Coder.Choice.Balanced.Full` (struct)
+- `Coder.Choice.Balanced.Leaf` (struct)
+- `Coder.Choice.Balanced.Pair` (struct)
+- `Coder.Choice.Balanced.Protocol` (protocol)
+- `Coder.Choice.Balanced.Top` (struct)
+- `Coder.Choice.Balanced.Vacant` (struct)
+- `Coder.Choice.Builder` (struct)
+- `Coder.Choice.Optional` (struct)
+- `Coder.Choice.Optional.Buffer` (typealias)
+- `Coder.Choice.Optional.Failure` (typealias)
+- `Coder.Choice.Optional.Input` (typealias)
+- `Coder.Choice.Optional.Output` (typealias)
+- `Coder.Choice.Sequence` (struct)
+- `Coder.Choice.Two` (struct)
+- `Coder.Choice.Two.Buffer` (typealias)
+- `Coder.Choice.Two.Failure` (typealias)
+- `Coder.Choice.Two.Input` (typealias)
+- `Coder.Choice.Two.Output` (typealias)
+- `Coder.First` (enum)
+- `Coder.First.Element` (struct)
+- `Coder.First.Element.Buffer` (typealias)
+- `Coder.First.Element.Failure` (typealias)
+- `Coder.First.Element.Output` (typealias)
+- `Coder.First.Literal` (struct)
+- `Coder.First.Literal.Buffer` (typealias)
+- `Coder.First.Literal.Failure` (typealias)
+- `Coder.First.Literal.Output` (typealias)
+- `Coder.First.Where` (struct)
+- `Coder.First.Where.Failure` (typealias)
+- `Coder.First.Where.Output` (typealias)
+- `Coder.Keys` (enum)
+- `Coder.Nulls` (enum)
+- `Coder.Witness` (struct)
+- `Coding` (protocol)
+- `Either.Coder` (struct)
+- `Either.Coder.Buffer` (typealias)
+- `Either.Coder.Failure` (typealias)
+- `Either.Coder.Input` (typealias)
+- `Either.Coder.Output` (typealias)
+- `Map.Coder` (struct)
+- `Map.Coder.Buffer` (typealias)
+- `Map.Coder.Failure` (typealias)
+- `Map.Coder.Input` (typealias)
+- `Map.Coder.Output` (typealias)
+- `Map.Error.Coder` (struct)
+- `Map.Error.Coder.Buffer` (typealias)
+- `Map.Error.Coder.Failure` (typealias)
+- `Map.Error.Coder.Input` (typealias)
+- `Map.Error.Coder.Output` (typealias)
+- `Never.Coder` (struct)
+- `Never.Coder.Buffer` (typealias)
+- `Never.Coder.Error` (enum)
+- `Optic.Adapter.Coder` (struct)
+- `Optic.Adapter.Coder.Buffer` (typealias)
+- `Optic.Adapter.Coder.Failure` (typealias)
+- `Optic.Adapter.Coder.Input` (typealias)
+- `Optic.Adapter.Coder.Output` (typealias)
+- `Optic.Case.Coder` (struct)
+- `Optic.Case.Coder.Buffer` (typealias)
+- `Optic.Case.Coder.Failure` (typealias)
+- `Optic.Case.Coder.Output` (typealias)
+- `Optic.Isomorphism.Coder` (struct)
+- `Optic.Isomorphism.Coder.Buffer` (typealias)
+- `Optic.Isomorphism.Coder.Failure` (typealias)
+- `Optic.Isomorphism.Coder.Input` (typealias)
+- `Optic.Isomorphism.Coder.Output` (typealias)
+- `Optional.Coder` (struct)
+- `Optional.Coder.Buffer` (typealias)
+- `Optional.Coder.Error` (enum)
+- `Optional.Coder.Failure` (typealias)
+- `Optional.Coder.Input` (typealias)
+- `Optional.Coder.Output` (typealias)
+- `Optional.Coder.Prefixed` (struct)
+- `Optional.Coder.Prefixed.Buffer` (typealias)
+- `Optional.Coder.Prefixed.Error` (enum)
+- `Optional.Coder.Prefixed.Failure` (typealias)
+- `Optional.Coder.Prefixed.Input` (typealias)
+- `Optional.Coder.Prefixed.Output` (typealias)
+- `Pair.Coder` (struct)
+- `Pair.Coder.Buffer` (typealias)
+- `Pair.Coder.Input` (typealias)
+- `Pair.Coder.Output` (typealias)
+- `Predicate.Coder` (struct)
+- `Predicate.Coder.Buffer` (typealias)
+- `Predicate.Coder.Failure` (typealias)
+- `Predicate.Coder.Input` (typealias)
+- `Predicate.Coder.Output` (typealias)
+- `Repetition.Coder` (struct)
+- `Repetition.Coder.Buffer` (typealias)
+- `Repetition.Coder.Failure` (typealias)
+- `Repetition.Coder.Input` (typealias)
+- `Repetition.Coder.Output` (typealias)
+- `Skip.Coder` (struct)
+- `Skip.Coder.Buffer` (typealias)
+- `Skip.Coder.Input` (typealias)
+- `Skip.Coder.Output` (typealias)
+- `String.Coder` (struct)
+- `String.Coder.Buffer` (typealias)
+- `String.Coder.Error` (enum)
+- `String.Coder.Lossless` (struct)
+- `String.Coder.Lossless.Buffer` (typealias)
+- `String.Coder.Prefixed` (struct)
+- `String.Coder.Prefixed.Buffer` (typealias)
+- `String.Coder.Prefixed.Error` (enum)
+- `String.Coder.Prefixed.Failure` (typealias)
+- `String.Coder.Prefixed.Input` (typealias)
+- `String.Coder.Prefixed.Output` (typealias)
+
+### Coder_Macros
+
+- `Absent(_:)` (macro)
+- `Named(_:)` (macro)
+
+### Coder_Macros_Implementation
+
+- `Absent` (enum)
+- `Named` (enum)
