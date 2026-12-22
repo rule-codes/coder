@@ -48,6 +48,9 @@
                 try coder.parse(&wrong)
             }
             #expect(wrong == "a")
+            var first: Substring = "a!"
+            #expect(try ConditionalBranch(first: true).parse(&first) == "a")
+            #expect(first == "!")
         }
     }
 #endif

@@ -36,3 +36,7 @@ extension Swift::String.Coder {
         buffer.append(contentsOf: output.utf8.lazy.map(Byte.init(bitPattern:)))
     }
 }
+
+extension Swift::String.Coder: Swift.Sendable {}
+extension Swift::String.Coder: Swift.Equatable {}
+extension Swift::String.Coder: Swift.Hashable {}

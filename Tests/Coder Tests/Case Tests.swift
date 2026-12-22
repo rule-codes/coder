@@ -78,6 +78,32 @@
             #expect(throws: Failure.absent) { try coder.serialize(.box(1, 2, 3), into: &output) }
         }
 
+        @Test func `a case of three or four values takes its optic case, and three their prism alone`() throws {
+            let box = Optic.Case.Coder(Optic.Case(Self.box), absent: Failure.absent) {
+                `Optic Tests`.integer
+                `Optic Tests`.marker("x")
+                `Optic Tests`.integer
+                `Optic Tests`.marker("x")
+                `Optic Tests`.integer
+            }
+            try Self.round(.box(4, 5, 6), "4x5x6", box)
+            let prism = Optic.Case.Coder(Self.box, absent: Failure.absent) {
+                `Optic Tests`.integer
+                `Optic Tests`.marker("x")
+                `Optic Tests`.integer
+                `Optic Tests`.marker("x")
+                `Optic Tests`.integer
+            }
+            try Self.round(.box(7, 8, 9), "7x8x9", prism)
+            let tile = Optic.Case.Coder(Optic.Case(Self.tile), absent: Failure.absent) {
+                `Optic Tests`.integer
+                `Optic Tests`.letters
+                `Optic Tests`.integer
+                `Optic Tests`.letters
+            }
+            try Self.round(.tile(3, "e", 4, "f"), "3e4f", tile)
+        }
+
         @Test func `a case of four values takes its prism alone`() throws {
             let coder = Optic.Case.Coder(Self.tile, absent: Failure.absent) {
                 `Optic Tests`.integer

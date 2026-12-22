@@ -36,3 +36,6 @@ extension Cardinal.Coder {
         output.bytes(into: &buffer, endianness: .little)
     }
 }
+
+extension Cardinal.Coder: Swift.Equatable {}
+extension Cardinal.Coder: Swift.Hashable {}

@@ -23,15 +23,6 @@
         }
 
         @inlinable
-        public init<Buffer: ~Copyable & ~Escapable>(
-            _ case: Optic::Optic<Source, Source, Focus, Focus>.Case,
-            absent: Content.Failure,
-            @Coder::Coder.Builder<Input, Buffer> content: () -> Content
-        ) where Content.Buffer == Buffer {
-            self.init(`case`.prism, `case`.fold, absent: absent, content: content)
-        }
-
-        @inlinable
         public init(
             _ case: Optic::Optic<Source, Source, Focus, Focus>.Case,
             absent: Content.Failure,

@@ -1,4 +1,5 @@
 #if Skip
+    public import Either
     public import Skip
 
     extension Skip where Kept: ~Copyable, Dropped == Void {
@@ -20,20 +21,17 @@
             public let kept: A
             public let dropped: N
             public let leading: Bool
-            @usableFromInline internal let keptFailure: (A.Failure) -> Failure
-            @usableFromInline internal let droppedFailure: (N.Failure) -> Failure
+            @usableFromInline internal let failure: (Either<A.Failure, N.Failure>) -> Failure
             @inlinable public init(
                 _ kept: consuming A,
                 _ dropped: consuming N,
                 leading: Bool = false,
-                keptFailure: @escaping (A.Failure) -> Failure,
-                droppedFailure: @escaping (N.Failure) -> Failure
+                failure: @escaping (Either<A.Failure, N.Failure>) -> Failure
             ) {
                 self.kept = kept
                 self.dropped = dropped
                 self.leading = leading
-                self.keptFailure = keptFailure
-                self.droppedFailure = droppedFailure
+                self.failure = failure
             }
         }
     }
@@ -58,16 +56,16 @@
         @inlinable public borrowing func parse(_ input: inout Input) throws(Failure) -> Output {
             if leading {
                 do throws(N.Failure) { try dropped.parse(&input) } catch {
-                    throw droppedFailure(error)
+                    throw failure(.right(error))
                 }
             }
             let output: Output
             do throws(A.Failure) { output = try kept.parse(&input) } catch {
-                throw keptFailure(error)
+                throw failure(.left(error))
             }
             if !leading {
                 do throws(N.Failure) { try dropped.parse(&input) } catch {
-                    throw droppedFailure(error)
+                    throw failure(.right(error))
                 }
             }
             return output
@@ -81,15 +79,15 @@
         {
             if leading {
                 do throws(N.Failure) { try dropped.serialize((), into: &buffer) } catch {
-                    throw droppedFailure(error)
+                    throw failure(.right(error))
                 }
             }
             do throws(A.Failure) { try kept.serialize(output, into: &buffer) } catch {
-                throw keptFailure(error)
+                throw failure(.left(error))
             }
             if !leading {
                 do throws(N.Failure) { try dropped.serialize((), into: &buffer) } catch {
-                    throw droppedFailure(error)
+                    throw failure(.right(error))
                 }
             }
         }

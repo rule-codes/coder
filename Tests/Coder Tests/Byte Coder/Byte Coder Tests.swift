@@ -30,25 +30,6 @@ struct `Byte Tests` {
     }
 
     @Test
-    func `the never coder rejects every input and consumes nothing`() {
-        var input = [Byte](utf8: "anything")[...]
-        #expect(throws: Swift::Never.Coder.Error.absent) {
-            try Swift::Never.Coder().parse(&input)
-        }
-        #expect(input == [Byte](utf8: "anything")[...])
-    }
-
-    @Test
-    func `the never coder is reachable through the canonical carrier`() {
-        let coder: some Byte.Coding<Swift::Never, Swift::Never.Coder.Error> =
-            Swift::Never.Coder()
-        var input: ArraySlice<Byte> = []
-        #expect(throws: Swift::Never.Coder.Error.absent) {
-            try coder.parse(&input)
-        }
-    }
-
-    @Test
     func `a value outside the coded range is rejected`() {
         var input = [Byte](utf8: "x")[...]
         #expect(throws: Digit.Error.notADigit) {

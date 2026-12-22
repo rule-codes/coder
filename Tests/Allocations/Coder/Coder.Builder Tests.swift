@@ -123,19 +123,25 @@
             let coder = Pair<Integer, Integer>.Coder<CancellationError>(
                 Self.integer,
                 Self.integer,
-                firstFailure: { $0 },
-                secondFailure: { $0 }
+                failure: { either in
+                    switch either {
+                    case .left(let failure), .right(let failure): failure
+                    }
+                }
             )
             let output = Pair(1, 2)
             var input = 1
             var buffer = 0
-            Self.record("Pair::Pair.Coder.init(_:_:firstFailure:secondFailure:)", expected: 0) {
+            Self.record("Pair::Pair.Coder.init(_:_:failure:)", expected: 0) {
                 Benchmark.consume(
                     Pair<Integer, Integer>.Coder<CancellationError>(
                         Self.integer,
                         Self.integer,
-                        firstFailure: { $0 },
-                        secondFailure: { $0 }
+                        failure: { either in
+                            switch either {
+                            case .left(let failure), .right(let failure): failure
+                            }
+                        }
                     )
                 )
             }
@@ -179,18 +185,24 @@
             let coder = Skip<Int, Void>.Coder<Integer, Unit, CancellationError>(
                 Self.integer,
                 Self.unit,
-                keptFailure: { $0 },
-                droppedFailure: { $0 }
+                failure: { either in
+                    switch either {
+                    case .left(let failure), .right(let failure): failure
+                    }
+                }
             )
             var input = 1
             var buffer = 0
-            Self.record("Skip.Coder.init(_:_:leading:keptFailure:droppedFailure:)", expected: 0) {
+            Self.record("Skip.Coder.init(_:_:leading:failure:)", expected: 0) {
                 Benchmark.consume(
                     Skip<Int, Void>.Coder<Integer, Unit, CancellationError>(
                         Self.integer,
                         Self.unit,
-                        keptFailure: { $0 },
-                        droppedFailure: { $0 }
+                        failure: { either in
+                            switch either {
+                            case .left(let failure), .right(let failure): failure
+                            }
+                        }
                     )
                 )
             }

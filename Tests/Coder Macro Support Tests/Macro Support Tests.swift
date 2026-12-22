@@ -1,0 +1,93 @@
+#if Syntax
+    import Coder_Macro_Support
+    import SwiftDiagnostics
+    import SwiftParser
+    import SwiftSyntax
+    import SwiftSyntaxMacros
+    import Testing
+
+    @Suite struct `Macro Support Tests` {
+
+        private final class Context: MacroExpansionContext {
+            let lexicalContext: [Syntax]
+
+            init(_ lexicalContext: [Syntax]) { self.lexicalContext = lexicalContext }
+
+            func makeUniqueName(_ name: String) -> TokenSyntax { .identifier(name) }
+
+            func diagnose(_ diagnostic: Diagnostic) {}
+
+            func location(
+                of node: some SyntaxProtocol,
+                at position: PositionInSyntaxNode,
+                filePathMode: SourceLocationFilePathMode
+            ) -> AbstractSourceLocation? { nil }
+        }
+
+        private static func declaration<Node: DeclSyntaxProtocol>(_ source: String, as type: Node.Type) -> Node? {
+            Parser.parse(source: source).statements.first?.item.as(type)
+        }
+
+        @Test(arguments: [
+            ("name", "name"), ("userName", "user_name"), ("userID", "user_id"), ("URLPath", "url_path"), ("line2Text", "line2_text"), ("", ""),
+        ])
+        func `a name in snake case has an underscore at each word`(name: String, snake: String) {
+            #expect(name.snake == snake)
+        }
+
+        @Test
+        func `an attribute gives its first argument, and an option by its label`() throws {
+            let declaration = try #require(
+                Self.declaration("@Named(\"key\") @Coded(case: .snake, depth: 3) @Plain var a: Int", as: VariableDeclSyntax.self)
+            )
+            #expect(declaration.attributes.argument(of: "Named") == "\"key\"")
+            #expect(declaration.attributes.argument(of: "Plain") == nil)
+            #expect(declaration.attributes.argument(of: "Other") == nil)
+            let coded = try #require(
+                declaration.attributes.compactMap { $0.as(AttributeSyntax.self) }.first { $0.attributeName.trimmedDescription == "Coded" }
+            )
+            #expect(coded.option("case") == "snake")
+            #expect(coded.option("depth") == "3")
+            #expect(coded.option("other") == nil)
+        }
+
+        @Test
+        func `the owners of a declaration are the types around it, the outermost first`() {
+            let sources = ["func run() {}", "actor E {}", "class D {}", "enum C {}", "struct B {}", "extension A.Z {}"]
+            let context = Context(sources.compactMap { Parser.parse(source: $0).statements.first.map { Syntax($0.item) } })
+            #expect(context.owners == ["A.Z", "B", "C", "D", "E"])
+        }
+
+        @Test
+        func `the stored properties of a struct are its typed variables without accessors`() throws {
+            let structure = try #require(
+                Self.declaration(
+                    """
+                    struct A {
+                        @Named("key") let `default`: Int, b: String
+                        static let c: Int = 0
+                        var d: Int { 0 }
+                        var e = 1
+                        var (f, g): (Int, Int)
+                        func run() {}
+                    }
+                    """,
+                    as: StructDeclSyntax.self
+                )
+            )
+            #expect(structure.stored.map(\.name) == ["default", "b"])
+            #expect(structure.stored.map(\.type.description) == ["Int", "String"])
+            #expect(structure.stored.first?.attributes.argument(of: "Named") == "\"key\"")
+        }
+
+        @Test
+        func `the labels of a struct are those of the initializer that takes its names`() throws {
+            let structure = try #require(
+                Self.declaration("struct A { init(b: Int) {}; init(_: Int, _: Int) {}; init(p: Int, q: Int) {}; init(_ a: Int, with b: Int) {} }", as: StructDeclSyntax.self)
+            )
+            #expect(structure.labels(for: ["a", "b"]) == [nil, "with"])
+            #expect(structure.labels(for: ["p", "q"]) == ["p", "q"])
+            #expect(structure.labels(for: ["c", "d"]) == ["c", "d"])
+        }
+    }
+#endif

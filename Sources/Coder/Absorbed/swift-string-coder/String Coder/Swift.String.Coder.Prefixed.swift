@@ -37,3 +37,6 @@ extension Swift::String.Coder.Prefixed {
         for unit in output.utf8 { buffer.append(Byte(bitPattern: unit)) }
     }
 }
+
+extension Swift::String.Coder.Prefixed: Swift.Equatable {}
+extension Swift::String.Coder.Prefixed: Swift.Hashable {}

@@ -39,3 +39,7 @@ extension Swift::String.Coder.Lossless {
         try text.serialize(output.description, into: &buffer)
     }
 }
+
+extension Swift::String.Coder.Lossless: Swift.Sendable where Value: Swift.Sendable {}
+extension Swift::String.Coder.Lossless: Swift.Equatable where Value: Swift.Equatable {}
+extension Swift::String.Coder.Lossless: Swift.Hashable where Value: Swift.Hashable {}

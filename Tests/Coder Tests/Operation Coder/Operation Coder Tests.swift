@@ -61,6 +61,39 @@
         }
 
         @Test
+        func `every way to name a case and its content gives the same coder`() throws(any Swift::Error) {
+            typealias Application = Fixture.Operations.Echo.Application
+            typealias Case = Optic<Fixture.Call, Fixture.Call, Application, Application>.Case.Coder<Substring, Application.Coder<Word.Coder>>
+            let echo = Fixture.Call.cases.echo
+            let absent = Fixture.Mismatch.absent
+            let word = Word.Coder()
+            let application = Application.Coder(word)
+            let coders = [
+                Case(echo.prism, echo.fold, absent: absent, content: application),
+                Case(echo.prism, echo.fold, absent: absent, content: word),
+                Case(echo.prism, echo.fold, absent: absent) { word },
+                Case(echo, absent: absent, content: application),
+                Case(echo, absent: absent) { application },
+                Case(echo, absent: absent, content: word),
+                Case(echo, absent: absent) { word },
+                Case(\.echo, absent: absent, content: application),
+                Case(\.echo, absent: absent) { application },
+                Case(\.echo, absent: absent, content: word),
+                Case(\.echo, absent: absent) { word },
+            ]
+            for coder in coders {
+                var buffer: Substring = ""
+                try coder.serialize(.echo(Word("Ada")), into: &buffer)
+                #expect(buffer == "word:Ada")
+                guard case .echo(let read) = try coder.parse(&buffer) else {
+                    Issue.record("expected the echo case")
+                    return
+                }
+                #expect(read.input == Word("Ada"))
+            }
+        }
+
+        @Test
         func `serializing a call the case does not match throws the absent failure`() {
             let coder = Optic.Case.Coder(\Fixture.Call.Cases.echo, absent: Fixture.Mismatch.absent) {
                 Word.Coder()

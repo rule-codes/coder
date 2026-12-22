@@ -187,8 +187,19 @@ let package = Package(
                 .product(name: "Optic", package: "optic"),
                 .product(name: "Iterator", package: "iterator"),
                 .product(name: "Either", package: "either"),
+                .product(name: "Carrier", package: "carrier"),
             ],
             resources: [.copy("Fixtures")]
+        ),
+        .testTarget(
+            name: "Coder Macro Support Tests",
+            dependencies: [
+                .target(name: "Coder Macro Support"),
+                .product(name: "SwiftDiagnostics", package: "swift-syntax", condition: .when(traits: ["Syntax"])),
+                .product(name: "SwiftParser", package: "swift-syntax", condition: .when(traits: ["Syntax"])),
+                .product(name: "SwiftSyntax", package: "swift-syntax", condition: .when(traits: ["Syntax"])),
+                .product(name: "SwiftSyntaxMacros", package: "swift-syntax", condition: .when(traits: ["Syntax"])),
+            ]
         ),
     ],
     swiftLanguageModes: [.v6]

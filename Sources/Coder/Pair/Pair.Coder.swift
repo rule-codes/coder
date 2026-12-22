@@ -23,21 +23,17 @@
 
             public let second: Second
 
-            @usableFromInline internal let firstFailure: (First.Failure) -> Failure
-
-            @usableFromInline internal let secondFailure: (Second.Failure) -> Failure
+            @usableFromInline internal let failure: (Either<First.Failure, Second.Failure>) -> Failure
 
             @inlinable
             public init(
                 _ first: consuming First,
                 _ second: consuming Second,
-                firstFailure: @escaping (First.Failure) -> Failure,
-                secondFailure: @escaping (Second.Failure) -> Failure
+                failure: @escaping (Either<First.Failure, Second.Failure>) -> Failure
             ) {
                 self.first = first
                 self.second = second
-                self.firstFailure = firstFailure
-                self.secondFailure = secondFailure
+                self.failure = failure
             }
         }
 
@@ -45,23 +41,23 @@
         public consuming func coder()
             -> Pair::Pair<First, Second>.Coder<Either<First.Failure, Second.Failure>>
         {
-            .init(first, second, firstFailure: { .left($0) }, secondFailure: { .right($0) })
+            .init(first, second, failure: { $0 })
         }
 
         @inlinable
         public consuming func coder() -> Pair::Pair<First, Second>.Coder<First.Failure>
         where First.Failure == Second.Failure {
-            .init(first, second, firstFailure: { $0 }, secondFailure: { $0 })
+            .init(first, second, failure: Either.merge)
         }
         @inlinable public consuming func coder() -> Pair::Pair<First, Second>.Coder<Second.Failure>
-        where First.Failure == Never { .init(first, second, firstFailure: { $0 }, secondFailure: { $0 }) }
+        where First.Failure == Never { .init(first, second, failure: { $0.value }) }
 
         @inlinable public consuming func coder() -> Pair::Pair<First, Second>.Coder<First.Failure>
-        where Second.Failure == Never { .init(first, second, firstFailure: { $0 }, secondFailure: { $0 }) }
+        where Second.Failure == Never { .init(first, second, failure: { $0.value }) }
 
         @inlinable public consuming func coder() -> Pair::Pair<First, Second>.Coder<Never>
         where First.Failure == Never, Second.Failure == Never {
-            .init(first, second, firstFailure: \.self, secondFailure: \.self)
+            .init(first, second, failure: Either.merge)
         }
 
     }
@@ -89,13 +85,13 @@
             do throws(First.Failure) {
                 firstOutput = try first.parse(&input)
             } catch {
-                throw firstFailure(error)
+                throw failure(.left(error))
             }
             let secondOutput: Second.Output
             do throws(Second.Failure) {
                 secondOutput = try second.parse(&input)
             } catch {
-                throw secondFailure(error)
+                throw failure(.right(error))
             }
             return Output(firstOutput, secondOutput)
         }
@@ -107,12 +103,12 @@
             throws(Failure)
         {
             do throws(First.Failure) { try first.serialize(output.first, into: &buffer) } catch {
-                throw firstFailure(error)
+                throw failure(.left(error))
             }
             do throws(Second.Failure) {
                 try second.serialize(output.second, into: &buffer)
             } catch {
-                throw secondFailure(error)
+                throw failure(.right(error))
             }
         }
     }
