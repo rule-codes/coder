@@ -26,4 +26,8 @@
             alternative
         }
     }
+
+    extension Coder.Choice.Balanced.Leaf: Swift.Sendable where Alternative: Swift.Sendable {}
+    extension Coder.Choice.Balanced.Leaf: Swift.Equatable where Alternative: Swift.Equatable {}
+    extension Coder.Choice.Balanced.Leaf: Swift.Hashable where Alternative: Swift.Hashable {}
 #endif

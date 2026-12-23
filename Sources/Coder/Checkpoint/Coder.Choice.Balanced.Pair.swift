@@ -30,4 +30,8 @@
             .init(earlier.folded(absent: absent), later.folded(absent: absent), absent: absent)
         }
     }
+
+    extension Coder.Choice.Balanced.Pair: Swift.Sendable where Earlier: Swift.Sendable, Later: Swift.Sendable {}
+    extension Coder.Choice.Balanced.Pair: Swift.Equatable where Earlier: Swift.Equatable, Later: Swift.Equatable {}
+    extension Coder.Choice.Balanced.Pair: Swift.Hashable where Earlier: Swift.Hashable, Later: Swift.Hashable {}
 #endif

@@ -34,4 +34,11 @@
             .init()
         }
     }
+
+    extension Always.Coder: Swift.Sendable
+    where Input: ~Copyable & ~Escapable, Buffer: ~Copyable & ~Escapable {}
+    extension Always.Coder: Swift.Equatable
+    where Input: ~Copyable & ~Escapable, Buffer: ~Copyable & ~Escapable {}
+    extension Always.Coder: Swift.Hashable
+    where Input: ~Copyable & ~Escapable, Buffer: ~Copyable & ~Escapable {}
 #endif

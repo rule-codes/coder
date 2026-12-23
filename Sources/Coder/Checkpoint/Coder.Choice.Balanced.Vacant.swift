@@ -18,4 +18,8 @@
             higher.folded(absent: absent)
         }
     }
+
+    extension Coder.Choice.Balanced.Vacant: Swift.Sendable where Higher: Swift.Sendable {}
+    extension Coder.Choice.Balanced.Vacant: Swift.Equatable where Higher: Swift.Equatable {}
+    extension Coder.Choice.Balanced.Vacant: Swift.Hashable where Higher: Swift.Hashable {}
 #endif

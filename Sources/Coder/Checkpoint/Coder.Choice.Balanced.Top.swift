@@ -18,4 +18,8 @@
             tree.folded(absent: absent)
         }
     }
+
+    extension Coder.Choice.Balanced.Top: Swift.Sendable where Tree: Swift.Sendable {}
+    extension Coder.Choice.Balanced.Top: Swift.Equatable where Tree: Swift.Equatable {}
+    extension Coder.Choice.Balanced.Top: Swift.Hashable where Tree: Swift.Hashable {}
 #endif

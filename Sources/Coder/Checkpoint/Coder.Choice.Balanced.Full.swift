@@ -30,4 +30,8 @@
             .init(higher.folded(absent: absent), tree.folded(absent: absent), absent: absent)
         }
     }
+
+    extension Coder.Choice.Balanced.Full: Swift.Sendable where Tree: Swift.Sendable, Higher: Swift.Sendable {}
+    extension Coder.Choice.Balanced.Full: Swift.Equatable where Tree: Swift.Equatable, Higher: Swift.Equatable {}
+    extension Coder.Choice.Balanced.Full: Swift.Hashable where Tree: Swift.Hashable, Higher: Swift.Hashable {}
 #endif
