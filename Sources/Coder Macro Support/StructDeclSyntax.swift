@@ -5,17 +5,54 @@
         public var stored: [(name: String, type: TypeSyntax, attributes: AttributeListSyntax)] {
             memberBlock.members.flatMap { member -> [(name: String, type: TypeSyntax, attributes: AttributeListSyntax)] in
                 guard let variable = member.decl.as(VariableDeclSyntax.self),
-                    !variable.modifiers.contains(where: { $0.name.text == "static" })
+                    !variable.modifiers.contains(where: { ["static", "lazy"].contains($0.name.text) })
                 else { return [] }
+                let constant = variable.bindingSpecifier.text == "let"
                 var shared: TypeSyntax?
                 return variable.bindings.reversed().compactMap { binding -> (name: String, type: TypeSyntax, attributes: AttributeListSyntax)? in
                     shared = binding.typeAnnotation?.type.trimmed ?? (binding.initializer == nil ? shared : nil)
-                    guard binding.accessorBlock.map(Self.observes) != false,
+                    guard !(constant && binding.initializer != nil),
+                        binding.accessorBlock.map(Self.observes) != false,
                         let token = binding.pattern.as(IdentifierPatternSyntax.self)?.identifier,
                         let type = shared
                     else { return nil }
                     return (name: token.bare, type: type, attributes: variable.attributes)
                 }.reversed()
+            }
+        }
+
+        public var unannotated: [TokenSyntax] {
+            memberBlock.members.flatMap { member -> [TokenSyntax] in
+                guard let variable = member.decl.as(VariableDeclSyntax.self),
+                    variable.bindingSpecifier.text == "var",
+                    !variable.modifiers.contains(where: { ["static", "lazy"].contains($0.name.text) })
+                else { return [] }
+                return variable.bindings.compactMap { binding in
+                    guard binding.typeAnnotation == nil, binding.initializer != nil else { return nil }
+                    return binding.pattern.as(IdentifierPatternSyntax.self)?.identifier
+                }
+            }
+        }
+
+        public var conditional: [TokenSyntax] {
+            memberBlock.members.flatMap { member in
+                member.decl.as(IfConfigDeclSyntax.self).map(Self.properties) ?? []
+            }
+        }
+
+        private static func properties(in configuration: IfConfigDeclSyntax) -> [TokenSyntax] {
+            configuration.clauses.flatMap { clause -> [TokenSyntax] in
+                guard case .decls(let members) = clause.elements else { return [] }
+                return members.flatMap { member -> [TokenSyntax] in
+                    if let nested = member.decl.as(IfConfigDeclSyntax.self) { return properties(in: nested) }
+                    guard let variable = member.decl.as(VariableDeclSyntax.self),
+                        !variable.modifiers.contains(where: { ["static", "lazy"].contains($0.name.text) })
+                    else { return [] }
+                    return variable.bindings.compactMap { binding in
+                        guard binding.accessorBlock.map(observes) != false else { return nil }
+                        return binding.pattern.as(IdentifierPatternSyntax.self)?.identifier
+                    }
+                }
             }
         }
 

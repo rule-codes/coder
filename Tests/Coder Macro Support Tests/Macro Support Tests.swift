@@ -104,6 +104,63 @@
         }
 
         @Test
+        func `a constant with a value and a lazy variable are not stored`() throws {
+            let structure = try #require(
+                Self.declaration("struct A { let a: Int = 1; lazy var b: Int = 2; let c: Int; var d: Int = 3 }", as: StructDeclSyntax.self)
+            )
+            #expect(structure.stored.map(\.name) == ["c", "d"])
+        }
+
+        @Test
+        func `a variable without a written type, and one inside a condition, are named`() throws {
+            let structure = try #require(
+                Self.declaration(
+                    """
+                    struct A {
+                        var a = 0, b: Int
+                        let c = 1
+                        #if X
+                            var d: Int
+                            #if Y
+                                let e: Int = 0
+                            #endif
+                            var f: Int { 0 }
+                        #endif
+                    }
+                    """,
+                    as: StructDeclSyntax.self
+                )
+            )
+            #expect(structure.unannotated.map(\.text) == ["a"])
+            #expect(structure.conditional.map(\.text) == ["d", "e"])
+        }
+
+        private static func type(_ source: String) -> TypeSyntax? {
+            declaration("var a: \(source)", as: VariableDeclSyntax.self)?.bindings.first?.typeAnnotation?.type
+        }
+
+        @Test(arguments: ["Int?", "Int!", "Optional<Int>", "Swift.Optional<Int>"])
+        func `every spelling of an optional gives what it wraps`(source: String) {
+            let type = Self.type(source)
+
+            #expect(type?.wrapped?.trimmedDescription == "Int")
+            #expect(type?.element == nil)
+        }
+
+        @Test(arguments: ["[Int]", "Array<Int>", "Swift.Array<Int>"])
+        func `every spelling of an array gives its element`(source: String) {
+            #expect(Self.type(source)?.element?.trimmedDescription == "Int")
+        }
+
+        @Test(arguments: ["[String: Int]", "Dictionary<String, Int>", "Swift.Dictionary<String, Int>"])
+        func `every spelling of a dictionary gives its key and value`(source: String) {
+            let pair = Self.type(source)?.pair
+
+            #expect(pair?.key.trimmedDescription == "String")
+            #expect(pair?.value.trimmedDescription == "Int")
+        }
+
+        @Test
         func `the labels of a struct are those of the initializer that takes its names`() throws {
             let structure = try #require(
                 Self.declaration("struct A { init(b: Int) {}; init(_: Int, _: Int) {}; init(p: Int, q: Int) {}; init(_ a: Int, with b: Int) {} }", as: StructDeclSyntax.self)
