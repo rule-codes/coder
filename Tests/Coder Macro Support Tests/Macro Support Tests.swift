@@ -30,6 +30,8 @@
 
         @Test(arguments: [
             ("name", "name"), ("userName", "user_name"), ("userID", "user_id"), ("URLPath", "url_path"), ("line2Text", "line2_text"), ("", ""),
+            ("userIDs", "user_ids"), ("imageURLs", "image_urls"), ("URLsAndNames", "urls_and_names"), ("URLIsValid", "url_is_valid"),
+            ("isURLAsString", "is_url_as_string"),
         ])
         func `a name in snake case has an underscore at each word`(name: String, snake: String) {
             #expect(name.snake == snake)
@@ -49,6 +51,27 @@
             #expect(coded.option("case") == "snake")
             #expect(coded.option("depth") == "3")
             #expect(coded.option("other") == nil)
+        }
+
+        @Test
+        func `an attribute is found under a generic argument or a module name`() throws {
+            let declaration = try #require(
+                Self.declaration("@Absent<Int>(0) @Coder_Macros.Named(\"k\") var a: Int", as: VariableDeclSyntax.self)
+            )
+            #expect(declaration.attributes.argument(of: "Absent") == "0")
+            #expect(declaration.attributes.argument(of: "Named") == "\"k\"")
+            #expect(declaration.attributes.argument(of: "Coder_Macros.Named") == "\"k\"")
+        }
+
+        @Test
+        func `a shared annotation and observers leave a property stored`() throws {
+            let structure = try #require(
+                Self.declaration(
+                    "struct A { var a, b: Int; var c = 1, d: Int; var e: Int = 0 { didSet {} }; var f: Int { get { 0 } set {} } }",
+                    as: StructDeclSyntax.self
+                )
+            )
+            #expect(structure.stored.map(\.name) == ["a", "b", "d", "e"])
         }
 
         @Test

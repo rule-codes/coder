@@ -45,12 +45,19 @@ extension Swift::Array.Coder {
     }
 
     public borrowing func serialize(_ output: [Element.Output], into buffer: inout [Byte]) throws(Swift::Array<Element>.Coder.Error) {
+        let start = buffer.count
+        let width = Swift.max(Int(clamping: least), 1)
         Cardinal(UInt(output.count)).bytes(into: &buffer, endianness: .little)
         for value in output {
+            let before = buffer.count
             do throws(Element.Failure) {
                 try element.serialize(value, into: &buffer)
             } catch {
                 throw .element(error)
+            }
+            guard buffer.count - before >= width else {
+                buffer.removeSubrange(start...)
+                throw .count(.exceeds)
             }
         }
     }

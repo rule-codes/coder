@@ -108,6 +108,25 @@ extension `Byte Form Tests`.`Counts, counted text, counted arrays and flagged op
     }
 
     @Test
+    func `An array of values shorter than the least size is refused and writes nothing`() {
+        let nothing = Coder::Coder.Witness<ArraySlice<Byte>, Void, [Byte], Tests.Failure>(
+            parse: { _ throws(Tests.Failure) in },
+            serialize: { _, _ throws(Tests.Failure) in }
+        )
+        var buffer = Tests.bytes([9])
+        do throws(Swift::Array<Coder::Coder.Witness<ArraySlice<Byte>, Void, [Byte], Tests.Failure>>.Coder.Error) {
+            try [Coder::Coder.Witness<ArraySlice<Byte>, Void, [Byte], Tests.Failure>].Coder(nothing, least: .zero).serialize([(), ()], into: &buffer)
+            Issue.record("values that wrote no byte were accepted")
+        } catch {
+            guard case .count(.exceeds) = error else {
+                Issue.record("\(error)")
+                return
+            }
+        }
+        #expect(buffer == Tests.bytes([9]))
+    }
+
+    @Test
     func `An optional is 0 for nil, or 1 and its value`() throws {
         let coder = Swift::Optional<Tests.Small>.Coder.Prefixed(Tests.Small())
         var none: [Byte] = []

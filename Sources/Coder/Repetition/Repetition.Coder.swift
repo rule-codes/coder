@@ -87,6 +87,7 @@
             }
             var output: Output = []
             var count = Cardinal.zero
+            let start = input.checkpoint
             while wrapped.bounds.continues(after: count) {
                 let checkpoint = input.checkpoint
                 guard count.rawValue != UInt.max else { throw failure(.countOverflow) }
@@ -105,16 +106,16 @@
                     guard wrapped.bounds.contains(count) else {
                         throw failure(.insufficient(actual: count))
                     }
-                    return output
+                    return input.checkpoint == start && wrapped.bounds.contains(.zero) ? [] : output
                 }
-                guard input.checkpoint != checkpoint else {
+                guard input.checkpoint != checkpoint || (count == .zero && separator != nil) else {
                     input.seek(to: checkpoint)
                     throw failure(.noProgress)
                 }
                 output.append(value)
                 count = Cardinal(count.rawValue + 1)
             }
-            return output
+            return input.checkpoint == start && wrapped.bounds.contains(.zero) ? [] : output
         }
 
         public borrowing func serialize(

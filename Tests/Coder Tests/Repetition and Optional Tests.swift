@@ -103,6 +103,29 @@
             #expect(throws: Failure.noProgress) { try coder.parse(&input) }
             #expect(input == "unchanged")
         }
+        struct Field: Coding {
+            func parse(_ input: inout Substring) throws(Failure) -> String {
+                let field = input.prefix { $0 != "," }
+                input.removeFirst(field.count)
+                return String(field)
+            }
+            func serialize(_ output: String, into buffer: inout String) throws(Failure) {
+                buffer.append(output)
+            }
+        }
+        @Test(arguments: [[], ["", "b"], ["a", "", "b"], ["a", ""], ["", ""]])
+        func `separated empty fields round trip`(fields: [String]) throws {
+            let coder = Repetition((0...), operation: Field()).coder(
+                separatedBy: Comma(),
+                rejected: { $0 == .absent },
+                failure: Self.failure
+            )
+            var wire = ""
+            try coder.serialize(fields, into: &wire)
+            var input = Substring(wire)
+            #expect(try coder.parse(&input) == fields)
+            #expect(input.isEmpty)
+        }
         @Test func `empty bounds fail both ways`() {
             let coder = Repetition((2..<2), operation: Digit()).coder(
                 rejected: { $0 == .absent },
