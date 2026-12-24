@@ -10,7 +10,7 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 
 - `.package(url: "https://github.com/rule-codes/coder", branch: "main")`
 - `.product(name: "Coder", package: "coder")`
-- `.product(name: "Coder Macros", package: "coder")`
+- `.product(name: "Coder Macros", package: "coder")`, which needs `traits: ["Macros"]` on the `.package` line
 - `.product(name: "Coder Macro Support", package: "coder")`
 
 ## Products
@@ -120,9 +120,6 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `Map.Error.Coder.Failure` (typealias)
 - `Map.Error.Coder.Input` (typealias)
 - `Map.Error.Coder.Output` (typealias)
-- `Never.Coder` (struct)
-- `Never.Coder.Buffer` (typealias)
-- `Never.Coder.Error` (enum)
 - `Optic.Adapter.Coder` (struct)
 - `Optic.Adapter.Coder.Buffer` (typealias)
 - `Optic.Adapter.Coder.Failure` (typealias)
