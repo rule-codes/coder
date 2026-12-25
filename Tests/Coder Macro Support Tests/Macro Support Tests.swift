@@ -135,6 +135,29 @@
             #expect(structure.conditional.map(\.text) == ["d", "e"])
         }
 
+        @Test
+        func `a static or lazy variable is named neither as unannotated nor as conditional`() throws {
+            let structure = try #require(
+                Self.declaration(
+                    """
+                    struct A {
+                        static var a = 0
+                        lazy var b = 0
+                        private var c = 0
+                        #if X
+                            static var d: Int = 0
+                            lazy var e: Int = 0
+                            private var f: Int
+                        #endif
+                    }
+                    """,
+                    as: StructDeclSyntax.self
+                )
+            )
+            #expect(structure.unannotated.map(\.text) == ["c"])
+            #expect(structure.conditional.map(\.text) == ["f"])
+        }
+
         private static func type(_ source: String) -> TypeSyntax? {
             declaration("var a: \(source)", as: VariableDeclSyntax.self)?.bindings.first?.typeAnnotation?.type
         }

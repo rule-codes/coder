@@ -188,6 +188,7 @@ let package = Package(
                 .product(name: "Iterator", package: "iterator"),
                 .product(name: "Either", package: "either"),
                 .product(name: "Carrier", package: "carrier"),
+                .product(name: "Skip", package: "skip"),
             ],
             resources: [.copy("Fixtures")]
         ),
