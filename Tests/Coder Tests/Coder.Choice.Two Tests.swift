@@ -3,7 +3,20 @@
     import Testing
 
     @Suite(.timeLimit(.minutes(1))) struct `Coder.Choice.Two Tests` {
-        enum Failure: Swift.Error, Equatable { case absent }
+        enum Failure: Swift.Error, Equatable { case absent, fatal }
+
+        static func refusing(_ failure: Failure) -> Coder.Witness<Substring, Int, Substring, Failure> {
+            Coder.Witness(
+                parse: { input throws(Failure) in
+                    input = input.dropFirst()
+                    throw failure
+                },
+                serialize: { _, buffer throws(Failure) in
+                    buffer.append("!")
+                    throw failure
+                }
+            )
+        }
 
         static func number(_ value: Int) -> Coder.Witness<Substring, Int, Substring, Failure> {
             Coder.Witness(
@@ -54,6 +67,21 @@
             var output: Substring = ""
             try choice.serialize(5, into: &output)
             #expect(output == "w")
+        }
+
+        @Test(arguments: [(Failure.absent, "ab", "x"), (Failure.fatal, "b", "x!")])
+        func `a last alternative that is absent is undone, and one that fails for good is not`(
+            failure: Failure,
+            input rest: String,
+            output written: String
+        ) {
+            let choice = Coder.Choice.Two(Self.refusing(.absent), Self.refusing(failure), absent: Failure.absent)
+            var input: Substring = "ab"
+            #expect(throws: failure) { try choice.parse(&input) }
+            #expect(input == rest)
+            var output: Substring = "x"
+            #expect(throws: failure) { try choice.serialize(1, into: &output) }
+            #expect(output == written)
         }
 
         @Test func `a chain of 32 alternatives is copyable at once`() throws {

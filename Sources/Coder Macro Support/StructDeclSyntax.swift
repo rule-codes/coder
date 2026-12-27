@@ -41,9 +41,8 @@
         }
 
         private static func properties(in configuration: IfConfigDeclSyntax) -> [TokenSyntax] {
-            configuration.clauses.flatMap { clause -> [TokenSyntax] in
-                guard case .decls(let members) = clause.elements else { return [] }
-                return members.flatMap { member -> [TokenSyntax] in
+            configuration.clauses.compactMap { $0.elements?.as(MemberBlockItemListSyntax.self) }.flatMap { members in
+                members.flatMap { member -> [TokenSyntax] in
                     if let nested = member.decl.as(IfConfigDeclSyntax.self) { return properties(in: nested) }
                     guard let variable = member.decl.as(VariableDeclSyntax.self),
                         !variable.modifiers.contains(where: { ["static", "lazy"].contains($0.name.text) })

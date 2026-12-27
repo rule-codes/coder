@@ -58,4 +58,26 @@ extension `Coder.Trail Tests` {
         #expect(trail.name("Node", for: Self.first) == "Node")
         #expect(trail.identity(of: "Node_2") == Self.second)
     }
+
+    @Test
+    func `a record that holds itself does not make the record around it circular`() {
+        var trail = Coder.Trail()
+
+        #expect(trail.enter(Self.first, named: "Branch") == nil)
+        #expect(trail.enter(Self.second, named: "Leaf") == nil)
+        #expect(trail.enter(Self.second, named: "Leaf") == "Leaf")
+        #expect(trail.leave(named: "Leaf") == "Leaf")
+        #expect(trail.leave(named: "Branch") == nil)
+    }
+
+    @Test
+    func `a record that holds itself is still named when a plain record follows inside it`() {
+        var trail = Coder.Trail()
+
+        #expect(trail.enter(Self.first, named: "Branch") == nil)
+        #expect(trail.enter(Self.first, named: "Branch") == "Branch")
+        #expect(trail.enter(Self.second, named: "Leaf") == nil)
+        #expect(trail.leave(named: "Leaf") == nil)
+        #expect(trail.leave(named: "Branch") == "Branch")
+    }
 }

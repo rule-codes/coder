@@ -20,20 +20,23 @@
 
         typealias Elements = Iterator.Standard<IndexingIterator<[UInt8]>>
 
-        // SAFETY: built once and never mutated; the serialized counted calls only read it.
-        nonisolated(unsafe) static let bytes = Bytes(
-            parse: { (input: inout Slice) throws(Refusal) -> Int in
-                guard let byte = input.popFirst() else { throw .absent }
-                return Int(byte)
-            },
-            serialize: { _, _ in }
-        )
+        static var bytes: Bytes {
+            Bytes(
+                parse: { (input: inout Slice) throws(Refusal) -> Int in
+                    guard let byte = input.popFirst() else { throw .absent }
+                    return Int(byte)
+                },
+                serialize: { _, _ in }
+            )
+        }
 
-        // SAFETY: built once and never mutated; the serialized counted calls only read it.
-        nonisolated(unsafe) static let separator = Separator(parse: { _ in () }, serialize: { _, _ in })
+        static var separator: Separator {
+            Separator(parse: { _ in () }, serialize: { _, _ in })
+        }
 
-        // SAFETY: built once and never mutated; the serialized counted calls only read it.
-        nonisolated(unsafe) static let wire = Wire(parse: { _ in 1 }, serialize: { _, _ in })
+        static var wire: Wire {
+            Wire(parse: { _ in 1 }, serialize: { _, _ in })
+        }
 
         static let elements: [UInt8] = [1, 2, 3]
 

@@ -25,9 +25,8 @@ extension Swift::String.Coder.Prefixed {
         } catch {
             throw .count(error)
         }
-        let length = Int(bitPattern: count)
-        let units = input.prefix(length).map { byte in byte.bitPattern }
-        input.removeFirst(length)
+        let units = input.prefix(count).map { byte in byte.bitPattern }
+        input = input.dropFirst(count)
         guard let text = Swift::String(validating: units, as: Swift::UTF8.self) else { throw .invalid }
         return text
     }

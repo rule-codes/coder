@@ -15,7 +15,8 @@
 
         public var pair: (key: TypeSyntax, value: TypeSyntax)? {
             if let dictionary = self.as(DictionaryTypeSyntax.self) { return (dictionary.key.trimmed, dictionary.value.trimmed) }
-            return arguments(of: "Dictionary", count: 2).map { ($0[0], $0[1]) }
+            guard let types = arguments(of: "Dictionary", count: 2), let key = types.first, let value = types.last else { return nil }
+            return (key, value)
         }
 
         private func arguments(of name: String, count: Int) -> [TypeSyntax]? {

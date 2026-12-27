@@ -6,6 +6,24 @@ import Testing
 enum `Byte Form Tests` {
     enum Failure: Swift::Error, Equatable {
         case ended
+        case odd
+    }
+
+    struct Even: Coding {
+        typealias Input = ArraySlice<Byte>
+        typealias Output = UInt8
+        typealias Buffer = [Byte]
+
+        func parse(_ input: inout ArraySlice<Byte>) throws(Failure) -> UInt8 {
+            let value = try Small().parse(&input)
+            guard value.isMultiple(of: 2) else { throw .odd }
+            return value
+        }
+
+        func serialize(_ output: UInt8, into buffer: inout [Byte]) throws(Failure) {
+            guard output.isMultiple(of: 2) else { throw .odd }
+            try Small().serialize(output, into: &buffer)
+        }
     }
 
     struct Small: Coding {
@@ -45,6 +63,13 @@ extension `Byte Form Tests`.`Counts, counted text, counted arrays and flagged op
         var input = (buffer + Tests.bytes(Array(repeating: 9, count: 0x0102)))[...]
         #expect(try Cardinal.Coder().parse(&input) == Cardinal(0x0102))
         #expect(input.count == 0x0102)
+    }
+
+    @Test
+    func `A count of zero needs no bytes after it`() throws {
+        var input = Tests.bytes([0, 0, 0, 0, 0, 0, 0, 0])[...]
+        #expect(try Cardinal.Coder().parse(&input) == .zero)
+        #expect(input.isEmpty)
     }
 
     @Test
@@ -124,6 +149,47 @@ extension `Byte Form Tests`.`Counts, counted text, counted arrays and flagged op
             }
         }
         #expect(buffer == Tests.bytes([9]))
+    }
+
+    @Test
+    func `A value that an array or an optional holds gives its own failure, reading and printing`() {
+        typealias Array = Swift::Array<Tests.Even>.Coder
+        typealias Optional = Swift::Optional<Tests.Even>.Coder.Prefixed
+        var counted = Tests.bytes([2, 0, 0, 0, 0, 0, 0, 0, 2, 3])[...]
+        var flagged = Tests.bytes([1, 3])[...]
+        var buffer: [Byte] = []
+        #expect { try Array(Tests.Even()).parse(&counted) } throws: { error in
+            if case Array.Error.element(.odd) = error { true } else { false }
+        }
+        #expect { try Array(Tests.Even()).serialize([2, 3], into: &buffer) } throws: { error in
+            if case Array.Error.element(.odd) = error { true } else { false }
+        }
+        #expect { try Optional(Tests.Even()).parse(&flagged) } throws: { error in
+            if case Optional.Error.wrapped(.odd) = error { true } else { false }
+        }
+        #expect { try Optional(Tests.Even()).serialize(3, into: &buffer) } throws: { error in
+            if case Optional.Error.wrapped(.odd) = error { true } else { false }
+        }
+    }
+
+    @Test
+    func `An array of a value that empties the buffer is refused`() {
+        typealias Emptying = Coder::Coder.Witness<ArraySlice<Byte>, Void, [Byte], Tests.Failure>
+        let emptying = Emptying(
+            parse: { _ throws(Tests.Failure) in },
+            serialize: { _, buffer throws(Tests.Failure) in buffer.removeAll() }
+        )
+        var buffer = Tests.bytes([9])
+        do throws(Swift::Array<Emptying>.Coder.Error) {
+            try [Emptying].Coder(emptying).serialize([()], into: &buffer)
+            Issue.record("a value that took bytes away was accepted")
+        } catch {
+            guard case .count(.exceeds) = error else {
+                Issue.record("\(error)")
+                return
+            }
+        }
+        #expect(buffer.isEmpty)
     }
 
     @Test

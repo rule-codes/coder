@@ -90,7 +90,6 @@
             let start = input.checkpoint
             while wrapped.bounds.continues(after: count) {
                 let checkpoint = input.checkpoint
-                guard count.rawValue != UInt.max else { throw failure(.countOverflow) }
                 let value: Operation.Output
                 do throws(Failure) {
                     if count != .zero {
@@ -113,7 +112,7 @@
                     throw failure(.noProgress)
                 }
                 output.append(value)
-                count = Cardinal(count.rawValue + 1)
+                count = Cardinal(UInt(output.count))
             }
             return input.checkpoint == start && wrapped.bounds.contains(.zero) ? [] : output
         }

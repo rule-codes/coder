@@ -1,4 +1,5 @@
 #if Repetition && Checkpoint && Predicate
+    import Cardinal
     import Coder
     import Testing
 
@@ -103,6 +104,36 @@
             #expect(throws: Failure.noProgress) { try coder.parse(&input) }
             #expect(input == "unchanged")
         }
+        @Test func `an element that takes from the end makes no progress and is undone`() {
+            let end = Coder.Witness<ArraySlice<Int>, Int, [Int], Failure>(
+                parse: { input throws(Failure) in
+                    guard let last = input.popLast() else { throw .absent }
+                    return last
+                },
+                serialize: { _, _ throws(Failure) in }
+            )
+            let coder = Repetition((0...), operation: end).coder(
+                rejected: { $0 == .absent },
+                failure: Self.failure
+            )
+            var input = [1, 2, 3][...]
+            #expect(throws: Failure.noProgress) { try coder.parse(&input) }
+            #expect(input == [1, 2, 3])
+        }
+        @Test(arguments: [("", [], [""]), ("a", ["a"], ["a"])])
+        func `one empty field is no field where none is allowed`(wire: String, optional: [String], required: [String]) throws {
+            let expected: [(bounds: ClosedRange<Cardinal>, fields: [String])] = [(0...1, optional), (1...1, required)]
+            for (bounds, fields) in expected {
+                let coder = Repetition(bounds, operation: Field()).coder(
+                    separatedBy: Comma(),
+                    rejected: { $0 == .absent },
+                    failure: Self.failure
+                )
+                var input = Substring(wire)
+                #expect(try coder.parse(&input) == fields)
+                #expect(input.isEmpty)
+            }
+        }
         struct Field: Coding {
             func parse(_ input: inout Substring) throws(Failure) -> String {
                 let field = input.prefix { $0 != "," }
@@ -165,6 +196,9 @@
             var input: Substring = "7rest"
             #expect(throws: Failure.fatal) { try coder.parse(&input) }
             #expect(input == "rest")
+            var accepted: Substring = "4rest"
+            #expect(try coder.parse(&accepted) == 4)
+            #expect(accepted == "rest")
             var output = "prefix:"
             #expect(throws: Failure.fatal) { try coder.serialize(7, into: &output) }
             #expect(output == "prefix:")

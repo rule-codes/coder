@@ -15,8 +15,9 @@
 
         typealias Building = Coder.Choice.Builder<Slice, Int, Slice, Refusal>
 
-        // SAFETY: built once and never mutated; the serialized counted calls only read it.
-        nonisolated(unsafe) static let alternative = Alternative(parse: { _ in 1 }, serialize: { _, _ in })
+        static var alternative: Alternative {
+            Alternative(parse: { _ in 1 }, serialize: { _, _ in })
+        }
 
         @Test
         func `Coder.Choice.Builder.buildExpression(_:) makes no allocation`() {

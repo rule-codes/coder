@@ -31,7 +31,7 @@ extension Swift::Array.Coder {
         } catch {
             throw .count(error)
         }
-        let length = Int(bitPattern: count)
+        let length = Swift.max(Int(clamping: count), 0)
         var values: [Element.Output] = []
         values.reserveCapacity(length)
         for _ in 0..<length {
@@ -56,7 +56,7 @@ extension Swift::Array.Coder {
                 throw .element(error)
             }
             guard buffer.count - before >= width else {
-                buffer.removeSubrange(start...)
+                while buffer.count > start { buffer.removeLast() }
                 throw .count(.exceeds)
             }
         }

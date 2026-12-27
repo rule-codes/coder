@@ -32,4 +32,10 @@ import Testing
         #expect(text == Coder.Text("7", read: Self.read))
         #expect(text != Coder.Text("007", read: Self.read))
     }
+
+    @Test
+    func `equal texts are one element of a set, whatever their values`() {
+        let texts: Set = [Coder.Text("7", read: Self.read), Coder.Text(7) { (value: Int) in String(value) }, Coder.Text("007", read: Self.read)]
+        #expect(texts.count == 2)
+    }
 }

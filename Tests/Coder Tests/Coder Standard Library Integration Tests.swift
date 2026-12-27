@@ -56,6 +56,11 @@
             #expect(throws: Either<Mismatch, Swift::Optional<Digit>.Coder.Error>.left(.mismatch)) {
                 try Conditional(present: true).parse(&cursor)
             }
+            var buffer: Substring = ""
+            #expect(throws: Either<Mismatch, Swift::Optional<Digit>.Coder.Error>.left(.mismatch)) {
+                try Conditional(present: true).serialize("x", into: &buffer)
+            }
+            #expect(buffer.isEmpty)
         }
     }
 

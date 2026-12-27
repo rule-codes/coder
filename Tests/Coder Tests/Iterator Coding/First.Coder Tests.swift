@@ -32,6 +32,13 @@
         }
 
         @Test
+        func `Where serializes an element its predicate accepts`() throws(any Swift::Error) {
+            var buffer = "a"
+            try Coder.First.Where<Characters, String>(expected: "letter", \.isLetter).serialize("b", into: &buffer)
+            #expect(buffer == "ab")
+        }
+
+        @Test
         func `Where refuses to serialize an element its predicate rejects`() {
             var buffer = ""
             #expect(

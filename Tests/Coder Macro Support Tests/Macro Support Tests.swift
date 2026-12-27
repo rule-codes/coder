@@ -184,6 +184,24 @@
         }
 
         @Test
+        func `a type that is written otherwise is no optional, array or dictionary`() {
+            for source in ["(Int, Int)", "Int", "Optional", "Dictionary<Int>"] {
+                let type = Self.type(source)
+
+                #expect(type != nil)
+                #expect(type?.wrapped == nil)
+                #expect(type?.element == nil)
+                #expect(type?.pair == nil)
+            }
+        }
+
+        @Test
+        func `an empty condition holds no property`() throws {
+            let structure = try #require(Self.declaration("struct A {\n#if DEBUG\n#endif\n}", as: StructDeclSyntax.self))
+            #expect(structure.conditional.isEmpty)
+        }
+
+        @Test
         func `the labels of a struct are those of the initializer that takes its names`() throws {
             let structure = try #require(
                 Self.declaration("struct A { init(b: Int) {}; init(_: Int, _: Int) {}; init(p: Int, q: Int) {}; init(_ a: Int, with b: Int) {} }", as: StructDeclSyntax.self)

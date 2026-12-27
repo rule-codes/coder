@@ -42,6 +42,16 @@
             }
         }
 
+        private static func failure<C: Coding>(of coder: C, serializing output: borrowing C.Output) -> C.Failure? where C.Buffer == Substring {
+            var buffer: Substring = ""
+            do throws(C.Failure) {
+                try coder.serialize(output, into: &buffer)
+                return nil
+            } catch {
+                return error
+            }
+        }
+
         @Test func `two values fail with the failure that can occur, or with the side it came from`() {
             #expect(Self.failure(of: Block.buildPartialBlock(accumulated: Self.value(Never?.none), next: Self.value(Two.two))) == .two)
             #expect(Self.failure(of: Block.buildPartialBlock(accumulated: Self.value(One.one), next: Self.value(Never?.none))) == .one)
@@ -84,6 +94,29 @@
             #expect(Self.failure(of: Pair(Self.value(Never?.none), Self.value(Never?.none)).coder()) == nil)
             #expect(Self.failure(of: Pair(Self.value(One?.none), Self.value(Two.two)).coder()) == .right(.two))
             #expect(Self.failure(of: Pair(Self.value(One?.none), Self.value(One.one)).coder()) == .one)
+        }
+
+        @Test func `a pair that cannot be printed fails with the side it came from`() {
+            let values = Pair(1, 1)
+            #expect(Self.failure(of: Pair(Self.value(One.one), Self.value(Two.two)).coder(), serializing: values) == .left(.one))
+            #expect(Self.failure(of: Pair(Self.value(One?.none), Self.value(Two.two)).coder(), serializing: values) == .right(.two))
+        }
+
+        @Test func `a marker that cannot be printed fails with the side it came from`() {
+            let after = Block.buildPartialBlock(accumulated: Self.value(One?.none), next: Self.unit(Two.two))
+            let before = Block.buildPartialBlock(accumulated: Self.unit(One.one), next: Self.value(Two?.none))
+            #expect(Self.failure(of: after, serializing: 1) == .right(.two))
+            #expect(Self.failure(of: before, serializing: 1) == .left(.one))
+        }
+
+        @Test func `an either fails with the side it holds, reading and printing`() {
+            typealias Both = Either<Coder.Witness<Substring, Int, Substring, One>, Coder.Witness<Substring, Int, Substring, Two>>
+            let left = Both.left(Self.value(One.one)).coder()
+            let right = Both.right(Self.value(Two.two)).coder()
+            #expect(Self.failure(of: left) == .left(.one))
+            #expect(Self.failure(of: right) == .right(.two))
+            #expect(Self.failure(of: left, serializing: 1) == .left(.one))
+            #expect(Self.failure(of: right, serializing: 1) == .right(.two))
         }
     }
 #endif
