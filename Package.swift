@@ -134,23 +134,43 @@ let package = Package(
         .target(
             name: "Coder",
             dependencies: [
-                .product(name: "Always", package: "always"),
+                .product(name: "Always", package: "always", condition: .when(traits: ["Always"])),
                 .product(name: "Binary", package: "binary"),
-                .product(name: "Repetition", package: "repetition"),
+                .product(
+                    name: "Repetition",
+                    package: "repetition",
+                    condition: .when(traits: ["Repetition"])
+                ),
                 .product(name: "Cardinal", package: "cardinal"),
-                .product(name: "Predicate", package: "predicate"),
+                .product(
+                    name: "Predicate",
+                    package: "predicate",
+                    condition: .when(traits: ["Predicate"])
+                ),
                 .product(name: "Parser", package: "parser"),
                 .product(name: "Serializer", package: "serializer"),
                 .product(name: "Either", package: "either"),
-                .product(name: "Pair", package: "pair"),
-                .product(name: "Skip", package: "skip"),
+                .product(name: "Pair", package: "pair", condition: .when(traits: ["Pair"])),
+                .product(name: "Skip", package: "skip", condition: .when(traits: ["Skip"])),
                 .product(name: "Map", package: "map"),
                 .product(name: "Optic", package: "optic"),
                 .product(name: "Checkpoint", package: "checkpoint"),
                 .product(name: "Byte", package: "byte"),
-                .product(name: "Carrier", package: "carrier"),
-                .product(name: "Operation", package: "operation"),
-                .product(name: "Iterator", package: "iterator"),
+                .product(
+                    name: "Carrier",
+                    package: "carrier",
+                    condition: .when(traits: ["Carrier"])
+                ),
+                .product(
+                    name: "Operation",
+                    package: "operation",
+                    condition: .when(traits: ["Operation"])
+                ),
+                .product(
+                    name: "Iterator",
+                    package: "iterator",
+                    condition: .when(traits: ["IteratorLeaves"])
+                ),
             ]
         ),
         .target(
@@ -180,14 +200,30 @@ let package = Package(
                 .target(name: "Coder"),
                 .product(name: "Byte", package: "byte"),
                 .product(name: "Cardinal", package: "cardinal"),
-                .product(name: "Compiler Test Support", package: "compiler"),
+                .product(
+                    name: "Compiler Test Support",
+                    package: "compiler",
+                    condition: .when(traits: ["Skip"])
+                ),
                 .product(name: "Parser", package: "parser"),
                 .product(name: "Serializer", package: "serializer"),
-                .product(name: "Operation", package: "operation"),
+                .product(
+                    name: "Operation",
+                    package: "operation",
+                    condition: .when(traits: ["Operation"])
+                ),
                 .product(name: "Optic", package: "optic"),
-                .product(name: "Iterator", package: "iterator"),
+                .product(
+                    name: "Iterator",
+                    package: "iterator",
+                    condition: .when(traits: ["IteratorLeaves"])
+                ),
                 .product(name: "Either", package: "either"),
-                .product(name: "Carrier", package: "carrier"),
+                .product(
+                    name: "Carrier",
+                    package: "carrier",
+                    condition: .when(traits: ["Carrier"])
+                ),
                 .product(name: "Skip", package: "skip"),
             ],
             resources: [.copy("Fixtures")]
