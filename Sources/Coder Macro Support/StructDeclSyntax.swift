@@ -34,6 +34,30 @@
             }
         }
 
+        public var constants: [TokenSyntax] {
+            memberBlock.members.flatMap { member -> [TokenSyntax] in
+                guard let variable = member.decl.as(VariableDeclSyntax.self),
+                    variable.bindingSpecifier.text == "let",
+                    !variable.modifiers.contains(where: { ["static", "lazy"].contains($0.name.text) })
+                else { return [] }
+                return variable.bindings.compactMap { binding in
+                    guard binding.initializer != nil else { return nil }
+                    return binding.pattern.as(IdentifierPatternSyntax.self)?.identifier
+                }
+            }
+        }
+
+        public var destructured: [PatternSyntax] {
+            memberBlock.members.flatMap { member -> [PatternSyntax] in
+                guard let variable = member.decl.as(VariableDeclSyntax.self),
+                    !variable.modifiers.contains(where: { ["static", "lazy"].contains($0.name.text) })
+                else { return [] }
+                return variable.bindings.compactMap { binding in
+                    binding.pattern.is(TuplePatternSyntax.self) ? binding.pattern : nil
+                }
+            }
+        }
+
         public var conditional: [TokenSyntax] {
             memberBlock.members.flatMap { member in
                 member.decl.as(IfConfigDeclSyntax.self).map(Self.properties) ?? []

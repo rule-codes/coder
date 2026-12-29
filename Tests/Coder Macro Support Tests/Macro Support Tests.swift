@@ -112,6 +112,18 @@
         }
 
         @Test
+        func `a constant with a value and a tuple of names are named`() throws {
+            let structure = try #require(
+                Self.declaration(
+                    "struct A { let a = 1, b: Int; let c: Int = 2; static let d = 3; var e = 4; var (f, g): (Int, Int) }",
+                    as: StructDeclSyntax.self
+                )
+            )
+            #expect(structure.constants.map(\.text) == ["a", "c"])
+            #expect(structure.destructured.map(\.trimmedDescription) == ["(f, g)"])
+        }
+
+        @Test
         func `a variable without a written type, and one inside a condition, are named`() throws {
             let structure = try #require(
                 Self.declaration(
