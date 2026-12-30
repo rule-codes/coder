@@ -4,7 +4,7 @@ Use this package when one grammar must both parse a value from input and print i
 
 Class: atom.
 
-Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence), from €1,000 a year.
+Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence), from €2,000 a year.
 
 ## Install
 
@@ -12,6 +12,14 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `.product(name: "Coder", package: "coder")`
 - `.product(name: "Coder Macros", package: "coder")`, which needs `traits: ["Macros"]` on the `.package` line
 - `.product(name: "Coder Macro Support", package: "coder")`
+
+Module `Either` here has the same name as the one of pointfreeco/swift-prelude; to use both, write:
+
+`.product(name: "Either", package: "swift-prelude", moduleAliases: ["Either": "PointFreeEither"])`
+
+Module `Tagged` here has the same name as the one of pointfreeco/swift-tagged; to use both, write:
+
+`.product(name: "Tagged", package: "swift-tagged", moduleAliases: ["Tagged": "PointFreeTagged"])`
 
 ## Products
 
@@ -103,6 +111,8 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `Coder.First.Where.Output` (typealias)
 - `Coder.Keys` (enum)
 - `Coder.Nulls` (enum)
+- `Coder.Text` (struct)
+- `Coder.Trail` (struct)
 - `Coder.Witness` (struct)
 - `Coding` (protocol)
 - `Either.Coder` (struct)
