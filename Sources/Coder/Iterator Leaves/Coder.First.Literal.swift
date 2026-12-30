@@ -37,4 +37,6 @@
             buffer.append(contentsOf: elements)
         }
     }
+
+    extension Coder.First.Literal: Swift.Equatable where Input: Swift.Equatable, OutputBuffer: Swift.Equatable {}
 #endif

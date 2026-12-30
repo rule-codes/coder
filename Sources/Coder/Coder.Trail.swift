@@ -55,3 +55,5 @@ extension Coder.Trail {
         names.first { $0.value == name }?.key
     }
 }
+
+extension Coder.Trail: Swift.Sendable {}

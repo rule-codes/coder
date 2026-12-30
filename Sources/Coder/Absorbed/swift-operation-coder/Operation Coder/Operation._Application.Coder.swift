@@ -64,4 +64,7 @@
         Inner.Input: ~Copyable & ~Escapable,
         Inner.Buffer: ~Copyable & ~Escapable
     {}
+
+    extension Operation._Application.Coder: Swift.Equatable where Inner: Swift.Equatable {}
+    extension Operation._Application.Coder: Swift.Hashable where Inner: Swift.Hashable {}
 #endif

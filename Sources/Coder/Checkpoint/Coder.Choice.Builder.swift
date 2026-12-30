@@ -53,4 +53,7 @@
         }
     }
 
+    extension Coder.Choice.Builder: Swift.Sendable where Input: Swift.Sendable, Output: Swift.Sendable, Buffer: Swift.Sendable, Failure: Swift.Sendable {}
+    extension Coder.Choice.Builder: Swift.Equatable where Input: Swift.Equatable, Output: Swift.Equatable, Buffer: Swift.Equatable, Failure: Swift.Equatable {}
+    extension Coder.Choice.Builder: Swift.Hashable where Input: Swift.Hashable, Output: Swift.Hashable, Buffer: Swift.Hashable, Failure: Swift.Hashable {}
 #endif

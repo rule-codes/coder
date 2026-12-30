@@ -42,4 +42,8 @@
             buffer.append(output)
         }
     }
+
+    extension Coder.First.Element: Swift.Sendable where Input: Swift.Sendable, OutputBuffer: Swift.Sendable {}
+    extension Coder.First.Element: Swift.Equatable where Input: Swift.Equatable, OutputBuffer: Swift.Equatable {}
+    extension Coder.First.Element: Swift.Hashable where Input: Swift.Hashable, OutputBuffer: Swift.Hashable {}
 #endif
