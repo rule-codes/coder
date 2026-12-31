@@ -60,4 +60,31 @@
         }
     }
 
+    extension Coder.Choice.Sequence: Swift.Sendable
+    where
+        Input: ~Copyable & ~Escapable,
+        Output: ~Copyable,
+        Buffer: ~Copyable & ~Escapable,
+        Failure: Swift.Sendable,
+        Body: Swift.Sendable
+    {}
+
+    extension Coder.Choice.Sequence: Swift.Equatable
+    where
+        Input: ~Copyable & ~Escapable,
+        Output: ~Copyable,
+        Buffer: ~Copyable & ~Escapable,
+        Failure: Swift.Equatable,
+        Body: Swift.Equatable
+    {}
+
+    extension Coder.Choice.Sequence: Swift.Hashable
+    where
+        Input: ~Copyable & ~Escapable,
+        Output: ~Copyable,
+        Buffer: ~Copyable & ~Escapable,
+        Failure: Swift.Hashable,
+        Body: Swift.Hashable
+    {}
+
 #endif

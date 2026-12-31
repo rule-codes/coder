@@ -90,3 +90,27 @@ where
     Value.Output: ~Copyable,
     Value: Sendable
 {}
+
+extension Coder.Member: Swift.Equatable
+where
+    Format.Input: ~Copyable & ~Escapable,
+    Format.Buffer: ~Copyable & ~Escapable,
+    Format.Reading: ~Copyable,
+    Format.Writing: ~Copyable,
+    Value.Input: ~Copyable & ~Escapable,
+    Value.Buffer: ~Copyable & ~Escapable,
+    Value.Output: ~Copyable,
+    Value: Swift.Equatable
+{}
+
+extension Coder.Member: Swift.Hashable
+where
+    Format.Input: ~Copyable & ~Escapable,
+    Format.Buffer: ~Copyable & ~Escapable,
+    Format.Reading: ~Copyable,
+    Format.Writing: ~Copyable,
+    Value.Input: ~Copyable & ~Escapable,
+    Value.Buffer: ~Copyable & ~Escapable,
+    Value.Output: ~Copyable,
+    Value: Swift.Hashable
+{}
