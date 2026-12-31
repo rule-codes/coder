@@ -67,4 +67,6 @@
 
     extension Operation._Application.Coder: Swift.Equatable where Inner: Swift.Equatable {}
     extension Operation._Application.Coder: Swift.Hashable where Inner: Swift.Hashable {}
+
+    extension Operation._Application.Coder: Swift.Sendable where Inner: Swift.Sendable {}
 #endif
