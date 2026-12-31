@@ -1,5 +1,8 @@
 #if Syntax || Macros
+    import Product_Macro
+
     extension Derivation {
+        @Memberwise
         public struct Part {
             public let index: Int
             public let label: String?
@@ -7,17 +10,7 @@
             public let member: String
             public let absent: String?
             public let value: String
-            public let isRead: Bool
-
-            public init(index: Int, label: String?, type: String, member: String, absent: String?, value: String, isRead: Bool = true) {
-                self.index = index
-                self.label = label
-                self.type = type
-                self.member = member
-                self.absent = absent
-                self.value = value
-                self.isRead = isRead
-            }
+            @Default(true) public let isRead: Bool
         }
     }
 
