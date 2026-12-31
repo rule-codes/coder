@@ -1,4 +1,4 @@
-#if Syntax
+#if Syntax || Macros
     import SwiftSyntax
 
     extension TokenSyntax {

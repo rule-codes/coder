@@ -8,7 +8,9 @@ let package = Package(
     products: [
         .library(name: "Coder", targets: ["Coder"]),
         .library(name: "Coder Macros", targets: ["Coder Macros"]),
+        .library(name: "Coder Format Macros", targets: ["Coder Format Macros"]),
         .library(name: "Coder Macro Support", targets: ["Coder Macro Support"]),
+        .library(name: "Coder Test Support", targets: ["Coder Test Support"]),
     ],
     traits: [
         .trait(
@@ -52,7 +54,10 @@ let package = Package(
             description: "Absorbed Operation integration",
             enabledTraits: ["Optic"]
         ),
-        .trait(name: "Macros", description: "Coder Macros, the Absent and Named markers, which take swift-syntax"),
+        .trait(
+            name: "Macros",
+            description: "Coder Macros, the Absent and Named markers, and Coder Format Macros, which take swift-syntax"
+        ),
         .trait(name: "Syntax", description: "Coder Macro Support, which takes swift-syntax"),
         .trait(
             name: "IteratorLeaves",
@@ -176,13 +181,16 @@ let package = Package(
         .target(
             name: "Coder Macro Support",
             dependencies: [
-                .product(name: "SwiftSyntax", package: "swift-syntax", condition: .when(traits: ["Syntax"])),
-                .product(name: "SwiftSyntaxMacros", package: "swift-syntax", condition: .when(traits: ["Syntax"])),
+                .product(name: "SwiftSyntax", package: "swift-syntax", condition: .when(traits: ["Syntax", "Macros"])),
+                .product(name: "SwiftSyntaxMacros", package: "swift-syntax", condition: .when(traits: ["Syntax", "Macros"])),
             ]
         ),
         .macro(
             name: "Coder Macros Implementation",
             dependencies: [
+                .target(name: "Coder Macro Support", condition: .when(traits: ["Macros"])),
+                .product(name: "SwiftDiagnostics", package: "swift-syntax", condition: .when(traits: ["Macros"])),
+                .product(name: "SwiftSyntaxBuilder", package: "swift-syntax", condition: .when(traits: ["Macros"])),
                 .product(name: "SwiftCompilerPlugin", package: "swift-syntax", condition: .when(traits: ["Macros"])),
                 .product(name: "SwiftSyntax", package: "swift-syntax", condition: .when(traits: ["Macros"])),
                 .product(name: "SwiftSyntaxMacros", package: "swift-syntax", condition: .when(traits: ["Macros"])),
@@ -192,6 +200,34 @@ let package = Package(
             name: "Coder Macros",
             dependencies: [
                 .target(name: "Coder Macros Implementation")
+            ]
+        ),
+        .target(
+            name: "Coder Format Macros",
+            dependencies: [
+                .target(name: "Coder"),
+                .target(name: "Coder Macros Implementation"),
+            ]
+        ),
+        .target(
+            name: "Coder Test Support",
+            dependencies: [
+                .target(name: "Coder"),
+                .product(name: "Cardinal", package: "cardinal"),
+            ]
+        ),
+        .testTarget(
+            name: "Coder Format Macros Tests",
+            dependencies: [
+                .target(name: "Coder"),
+                .target(name: "Coder Macros"),
+                .target(name: "Coder Format Macros"),
+                .target(name: "Coder Macros Implementation"),
+                .product(name: "Cardinal", package: "cardinal"),
+                .product(name: "SwiftDiagnostics", package: "swift-syntax", condition: .when(traits: ["Macros"])),
+                .product(name: "SwiftSyntax", package: "swift-syntax", condition: .when(traits: ["Macros"])),
+                .product(name: "SwiftSyntaxMacroExpansion", package: "swift-syntax", condition: .when(traits: ["Macros"])),
+                .product(name: "SwiftSyntaxMacros", package: "swift-syntax", condition: .when(traits: ["Macros"])),
             ]
         ),
         .testTarget(

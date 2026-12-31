@@ -1,4 +1,4 @@
-#if Syntax
+#if Syntax || Macros
     public import SwiftSyntax
 
     extension StructDeclSyntax {

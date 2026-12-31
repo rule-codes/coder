@@ -6,6 +6,7 @@
     struct Plugin: CompilerPlugin {
         let providingMacros: [any Macro.Type] = [
             Absent.self,
+            Coded.self,
             Named.self,
         ]
     }

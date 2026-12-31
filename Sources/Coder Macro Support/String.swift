@@ -1,4 +1,4 @@
-#if Syntax
+#if Syntax || Macros
     extension String {
         public var snake: String {
             let characters = Array(self)

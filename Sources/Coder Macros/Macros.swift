@@ -7,7 +7,7 @@
         )
 
     @attached(peer)
-    public macro Named(_ key: String) =
+    public macro Named(_ key: String, number: Int64? = nil) =
         #externalMacro(
             module: "Coder_Macros_Implementation",
             type: "Named"
