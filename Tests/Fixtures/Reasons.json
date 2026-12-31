@@ -1,7 +1,7 @@
 [
   {
     "place": "Sources/Coder/Coding.swift body fatal",
-    "digest": "cccccb10cdfcf247-e8285dc58ddb1540",
+    "digest": "cccccb10cdfcf247-304c7e1afcdfc480",
     "claim": "precondition",
     "reason": "The requirement body of Coding is a property that neither throws nor returns an optional, and here its type is Never, which has no value to return. A coder without a body writes parse and serialize itself, so only a caller that reads body of such a coder gets here; Coding.body Tests holds that with an exit test.",
     "writer": 11706
