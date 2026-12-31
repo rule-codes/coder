@@ -8,17 +8,16 @@ extension Coder {
             Bool, Swift::String, Double, Float,
             Int, Int8, Int16, Int32, Int64, Int128,
             UInt, UInt8, UInt16, UInt32, UInt64, UInt128,
-            Cardinal, Sampled, Coder.Text<Int>, Int?,
+            Cardinal, Coder.Text<Int>, Int?,
             [Swift::String], [UInt8], [[Int]], ContiguousArray<Int>, Set<Int>, InlineArray<3, Int>,
             Range<Int>, PartialRangeUpTo<Int>,
-            [Swift::String: Int], [Int: Swift::String], [Sampled: [Int]]
+            [Swift::String: Int], [Int: Swift::String]
         >
     {
         let doubles: Sample<Double> = Sample([0, 1, -1.5, 0.1, .pi, .leastNonzeroMagnitude, .greatestFiniteMagnitude])
         let floats: Sample<Float> = Sample([0, 1, -1.5, 0.1, .pi, .leastNonzeroMagnitude, .greatestFiniteMagnitude])
         let texts: Sample<Swift::String> = Sample(["", "plain", "\"\\/\u{0}\n", "é 🎬", Swift::String(repeating: "long ", count: 100)])
         let counts: Sample<Cardinal> = Sample([0, 23, 24, 65_536])
-        let cases: Sample<Sampled> = Sample([.first, .second])
         let numbered: Sample<Coder.Text<Int>> = Sample([Coder.Text(12) { (value: Int) in "\(value)" }]) { one, other in
             one.text == other.text && one.value == other.value
         }
@@ -33,7 +32,6 @@ extension Coder {
         let upper: Sample<PartialRangeUpTo<Int>> = Sample([..<0, ..<7]) { $0.upperBound == $1.upperBound }
         let named: Sample<[Swift::String: Int]> = Sample([[:], ["b": 1, "a": 2, "é": 3]])
         let numbers: Sample<[Int: Swift::String]> = Sample([[:], [-1: "a", 300: "b"]])
-        let keyed: Sample<[Sampled: [Int]]> = Sample([[.first: [1], .second: []]])
         return Samples(
             Sample([false, true]),
             texts,
@@ -52,7 +50,6 @@ extension Coder {
             integers(),
             integers(),
             counts,
-            cases,
             numbered,
             optionals,
             lists,
@@ -64,8 +61,7 @@ extension Coder {
             ranges,
             upper,
             named,
-            numbers,
-            keyed
+            numbers
         )
     }
 
