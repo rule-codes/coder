@@ -81,6 +81,16 @@
             #expect(context.owners == ["A.Z", "B", "C", "D", "E"])
         }
 
+        @Test(arguments: [
+            ("struct Line {}", "Line"), ("struct Output {}", "Cart.Output"), ("struct Box<Value, Label> {}", "Box<Value, Label>"),
+            ("struct Body<Value> {}", "Cart.Body<Value>"),
+        ])
+        func `a record that a coder's own name hides is named under its owners`(source: String, output: String) throws {
+            let record = try #require(Self.declaration(source, as: StructDeclSyntax.self))
+            let context = Context(Parser.parse(source: "struct Cart {}").statements.map { Syntax($0.item) })
+            #expect(Derivation.output(of: record, in: context) == output)
+        }
+
         @Test
         func `the stored properties of a struct are its typed variables without accessors`() throws {
             let structure = try #require(
