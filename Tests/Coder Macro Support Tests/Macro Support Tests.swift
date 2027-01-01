@@ -180,6 +180,43 @@
             #expect(structure.conditional.map(\.text) == ["f"])
         }
 
+        @Test
+        func `the cases of an enum give their names, raw values, values and annotations`() throws {
+            let choice = try #require(
+                Self.declaration("enum A { @Named(\"k\") case `default`, b(Int, at: String); case c(_ d: Int) }", as: EnumDeclSyntax.self)
+            )
+            #expect(choice.cases.map(\.name) == ["default", "b", "c"])
+            #expect(choice.cases.map { $0.values.map(\.label) } == [[], [nil, "at"], ["_"]])
+            #expect(choice.cases.map { $0.attributes.argument(of: "Named") } == ["\"k\"", "\"k\"", nil])
+            #expect(choice.raw == nil)
+        }
+
+        @Test(
+            arguments: [
+                ("enum A: String { case a }", "String"), ("enum A: Swift.Int8, B { case a }", "Swift.Int8"), ("enum A: Token { case a = \"x\" }", "Token"),
+                ("enum A: Token { case a }", nil), ("enum A { case a }", nil),
+            ] as [(String, String?)]
+        )
+        func `the raw type of an enum is a literal's type, or the first type when a case writes its value`(source: String, raw: String?) throws {
+            let choice = try #require(Self.declaration(source, as: EnumDeclSyntax.self))
+            #expect(choice.raw?.trimmedDescription == raw)
+        }
+
+        @Test
+        func `a case inside a condition is named`() throws {
+            let choice = try #require(
+                Self.declaration("enum A {\ncase a\n#if X\ncase b, c\n#if Y\ncase d\n#endif\nvar e: Int { 0 }\n#endif\n}", as: EnumDeclSyntax.self)
+            )
+            #expect(choice.conditional.map(\.text) == ["b", "c", "d"])
+        }
+
+        @Test
+        func `an enum that a coder's own name hides is named under its owners`() throws {
+            let choice = try #require(Self.declaration("enum Output<Value> { case a(Value) }", as: EnumDeclSyntax.self))
+            let context = Context(Parser.parse(source: "struct Cart {}").statements.map { Syntax($0.item) })
+            #expect(Derivation.output(of: choice, in: context) == "Cart.Output<Value>")
+        }
+
         private static func type(_ source: String) -> TypeSyntax? {
             declaration("var a: \(source)", as: VariableDeclSyntax.self)?.bindings.first?.typeAnnotation?.type
         }

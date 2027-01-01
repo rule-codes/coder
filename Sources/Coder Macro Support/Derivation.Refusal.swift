@@ -41,5 +41,36 @@
         }
     }
 
+    extension Derivation.Refusal {
+        public static func cases(of choice: EnumDeclSyntax, attribute node: AttributeSyntax) -> [Self] {
+            let declarations = choice.memberBlock.members.compactMap { $0.decl.as(EnumCaseDeclSyntax.self) }
+            return choice.conditional.map {
+                Self($0, "@Coded cannot code `\($0.text)` inside `#if`: declare it outside the condition")
+            }
+                + declarations.flatMap { refusals(of: $0, isRaw: choice.raw != nil) }
+                + repeated(in: choice, attribute: node).map {
+                    Self(node, "@Coded cannot tell two cases named \($0) apart: give each its own name with `@Named`")
+                }
+        }
+
+        private static func refusals(of declaration: EnumCaseDeclSyntax, isRaw: Bool) -> [Self] {
+            var refusals = ["Absent", "Rest"].filter(declaration.attributes.contains).map {
+                Self(declaration, "@Coded reads `@\($0)` only on a property of a struct: remove it from this case")
+            }
+            guard declaration.attributes.contains("Named") else { return refusals }
+            if isRaw {
+                refusals.append(Self(declaration, "@Coded codes a case with a raw value as that value: write the name there, without `@Named`"))
+            } else if declaration.elements.count > 1 {
+                refusals.append(Self(declaration, "@Named names one case: declare each case on its own"))
+            }
+            return refusals
+        }
+
+        private static func repeated(in choice: EnumDeclSyntax, attribute node: AttributeSyntax) -> [String] {
+            var taken: Set<String> = []
+            return choice.cases.map { choice.key(of: $0.name, raw: $0.raw, attributes: $0.attributes, in: node) }.filter { !taken.insert($0).inserted }
+        }
+    }
+
     extension Derivation.Refusal: Swift.Sendable {}
 #endif

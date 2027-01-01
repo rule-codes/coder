@@ -1,6 +1,4 @@
 #if Syntax || Macros
-    public import SwiftSyntax
-
     public struct Derivation {
         public let format: String
         public let output: String
@@ -89,64 +87,6 @@
                 \(writes.isEmpty ? "let" : "var") writing: \(format).Writing = try \(format).writing(count: .init(count), into: &buffer)
                 \(writes.joined(separator: "\n"))
                 try \(format).end(writing, into: &buffer)
-                """
-        }
-    }
-
-    extension EnumDeclSyntax {
-        public var cases: [(name: String, values: [(label: String?, type: TypeSyntax)], attributes: AttributeListSyntax)] {
-            memberBlock.members.compactMap { $0.decl.as(EnumCaseDeclSyntax.self) }.flatMap { declaration in
-                declaration.elements.map { element in
-                    let values = element.parameterClause?.parameters.map { (label: $0.firstName?.bare, type: $0.type.trimmed) } ?? []
-                    return (name: element.name.bare, values: values, attributes: declaration.attributes)
-                }
-            }
-        }
-    }
-
-    extension Derivation {
-        public static func parse(cases: [(name: String, key: String, payload: Derivation)], format: String, output: String) -> String {
-            let readers = cases.enumerated().map { index, one in
-                """
-                func case\(index)(_ input: inout \(format).Input) throws(\(format).Failure) -> \(output) {
-                    \(one.payload.parse.replacing("\n", with: "\n    "))
-                }
-                """
-            }
-            let choices = cases.enumerated().map { index, one in
-                """
-                if \(format).matches(key, .init(\(one.key))) {
-                    let value: \(output)
-                    do throws(\(format).Failure) { value = try case\(index)(&input) } catch { throw \(format).failure(error, under: .init(\(one.key)), at: input) }
-                    guard try \(format).key(&reading, from: &input) == nil else { throw \(format).unknown("a second case", at: input) }
-                    return value
-                }
-                """
-            }
-            return """
-                \(readers.joined(separator: "\n"))
-                var reading: \(format).Reading = try \(format).reading(&input)
-                guard let key = try \(format).key(&reading, from: &input) else { throw \(format).unknown("no case", at: input) }
-                \(choices.joined(separator: "\n"))
-                throw \(format).unknown("\\(key)", at: input)
-                """
-        }
-
-        public static func serialize(cases: [(name: String, key: String, payload: Derivation)], format: String) -> String {
-            let choices = cases.map { one in
-                let bound = one.payload.parts.isEmpty ? "" : "(\(one.payload.parts.map { "let \($0.value)" }.joined(separator: ", ")))"
-                return """
-                    case .`\(one.name)`\(bound):
-                        try \(format).write(.init(\(one.key)), &outer, into: &buffer)
-                        \(one.payload.serialize.replacing("\n", with: "\n    "))
-                    """
-            }
-            return """
-                var outer: \(format).Writing = try \(format).writing(count: .init(1 as Swift.UInt), into: &buffer)
-                switch copy output {
-                \(choices.joined(separator: "\n"))
-                }
-                try \(format).end(outer, into: &buffer)
                 """
         }
     }
