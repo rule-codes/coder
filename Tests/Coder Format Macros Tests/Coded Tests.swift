@@ -90,6 +90,7 @@
 
         static func reading(_ input: inout Notation.Reader) throws(Failure) {}
         static func key(_ reading: inout Void, from input: inout Notation.Reader) throws(Failure) -> String? { nil }
+        static func name(_ input: inout Notation.Reader) throws(Failure) -> String? { nil }
         static func matches(_ key: borrowing String, _ name: borrowing Coder.Name) -> Bool { copy key == name.text }
         static func skip(_ input: inout Notation.Reader) throws(Failure) {}
         static func unknown(_ name: String, at input: borrowing Notation.Reader) -> Failure { Failure(message: name) }
@@ -100,6 +101,7 @@
         static var isCounted: Bool { false }
         static func writing(count: Cardinal, into buffer: inout String) throws(Failure) {}
         static func write(_ name: borrowing Coder.Name, _ writing: inout Void, into buffer: inout String) throws(Failure) {}
+        static func write(_ name: borrowing Coder.Name, into buffer: inout String) throws(Failure) {}
         static func end(_ writing: consuming Void, into buffer: inout String) throws(Failure) {}
     }
 

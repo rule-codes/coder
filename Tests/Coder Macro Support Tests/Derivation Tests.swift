@@ -56,7 +56,7 @@
         }
 
         @Test
-        func `an enum is coded as one key that names its case`() throws {
+        func `an enum is coded as the name of its case, alone or as the key of its values`() throws {
             let text = try Self.text(
                 """
                 @Coded(F.self) enum A {
@@ -67,7 +67,7 @@
             )
 
             #expect(text.parse.contains(#"if F.matches(key, .init("o", number: 3)) {"#))
-            #expect(text.parse.contains(#"if F.matches(key, .init("nothing")) {"#))
+            #expect(text.parse.contains(#"if F.matches(name, .init("nothing")) {"#))
             #expect(text.parse.contains(#"F.Part(.init("_0"), F.Codec<Int>(nulls: .written))"#))
             #expect(text.parse.contains("return A.`one`(try "))
             #expect(text.parse.contains("return A.`nothing`"))
