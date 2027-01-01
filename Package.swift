@@ -135,6 +135,7 @@ let package = Package(
             traits: [.trait(name: "Repetition", condition: .when(traits: ["Repetition"]))]
         ),
         .package(url: "https://github.com/swiftlang/swift-syntax.git", "604.0.0"..<"605.0.0"),
+        .package(url: "https://github.com/rule-codes/standard-library-extensions", branch: "main"),
     ],
     targets: [
         .target(
@@ -263,6 +264,7 @@ let package = Package(
                     condition: .when(traits: ["Carrier"])
                 ),
                 .product(name: "Skip", package: "skip"),
+                .product(name: "Standard Library Extensions Test Support", package: "standard-library-extensions"),
             ],
             resources: [.copy("Fixtures")]
         ),

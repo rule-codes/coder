@@ -1,8 +1,9 @@
 #if Checkpoint
     import Coder
+    import Standard_Library_Extensions_Test_Support
     import Testing
 
-    @Suite(.timeLimit(.minutes(1))) struct `Coder.Choice.Two Tests` {
+    @Suite(.hang) struct `Coder.Choice.Two Tests` {
         enum Failure: Swift.Error, Equatable { case absent, fatal }
 
         static func refusing(_ failure: Failure) -> Coder.Witness<Substring, Int, Substring, Failure> {
