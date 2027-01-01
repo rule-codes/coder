@@ -54,7 +54,7 @@ extension Coder.Format where Input: ~Copyable & ~Escapable, Buffer: ~Copyable & 
     where
         Value.Input: ~Copyable & ~Escapable,
         Value.Buffer: ~Copyable & ~Escapable,
-        Value.Output: ~Copyable,
+        Value.Output: ~Copyable & Escapable,
         Value.Input == Input,
         Value.Buffer == Buffer,
         Value.Failure == Failure

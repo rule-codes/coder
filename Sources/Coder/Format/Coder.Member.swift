@@ -11,7 +11,7 @@ extension Coder {
         Format.Writing: ~Copyable,
         Value.Input: ~Copyable & ~Escapable,
         Value.Buffer: ~Copyable & ~Escapable,
-        Value.Output: ~Copyable,
+        Value.Output: ~Copyable & Escapable,
         Value.Input == Format.Input,
         Value.Buffer == Format.Buffer,
         Value.Failure == Format.Failure
@@ -35,7 +35,7 @@ where
     Format.Writing: ~Copyable,
     Value.Input: ~Copyable & ~Escapable,
     Value.Buffer: ~Copyable & ~Escapable,
-    Value.Output: ~Copyable
+    Value.Output: ~Copyable & Escapable
 {
     @inlinable
     public func read(
@@ -91,7 +91,7 @@ where
     Format.Writing: ~Copyable,
     Value.Input: ~Copyable & ~Escapable,
     Value.Buffer: ~Copyable & ~Escapable,
-    Value.Output: ~Copyable,
+    Value.Output: ~Copyable & Escapable,
     Value: Sendable
 {}
 
@@ -103,7 +103,7 @@ where
     Format.Writing: ~Copyable,
     Value.Input: ~Copyable & ~Escapable,
     Value.Buffer: ~Copyable & ~Escapable,
-    Value.Output: ~Copyable,
+    Value.Output: ~Copyable & Escapable,
     Value: Swift.Equatable
 {}
 
@@ -115,6 +115,6 @@ where
     Format.Writing: ~Copyable,
     Value.Input: ~Copyable & ~Escapable,
     Value.Buffer: ~Copyable & ~Escapable,
-    Value.Output: ~Copyable,
+    Value.Output: ~Copyable & Escapable,
     Value: Swift.Hashable
 {}
