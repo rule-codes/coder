@@ -19,6 +19,21 @@
             return (key, value)
         }
 
+        var isText: Bool { standard == "String" }
+
+        var isLiteral: Bool {
+            [
+                "String", "Substring", "Character", "Bool", "Double", "Float", "Float16", "Float80",
+                "Int", "Int8", "Int16", "Int32", "Int64", "Int128", "UInt", "UInt8", "UInt16", "UInt32", "UInt64", "UInt128",
+            ].contains(standard)
+        }
+
+        private var standard: String {
+            let name = trimmedDescription
+            let qualifier = ["Swift.", "Swift::"].first(where: name.hasPrefix)
+            return String(name.dropFirst(qualifier?.count ?? 0))
+        }
+
         private func arguments(of name: String, count: Int) -> [TypeSyntax]? {
             let clause: GenericArgumentClauseSyntax? =
                 if let identifier = self.as(IdentifierTypeSyntax.self), identifier.name.text == name {

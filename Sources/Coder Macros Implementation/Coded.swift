@@ -29,7 +29,10 @@
                 refuse(node, "@Coded cannot code `\(name.text)`: an enum without cases has no value")
                 return []
             }
-            let refusals = Derivation.Refusal.options(of: node) + (declaration.as(StructDeclSyntax.self).map(Derivation.Refusal.members) ?? [])
+            let refusals =
+                Derivation.Refusal.options(of: node)
+                + (declaration.as(StructDeclSyntax.self).map(Derivation.Refusal.members) ?? [])
+                + (declaration.as(EnumDeclSyntax.self).map { Derivation.Refusal.cases(of: $0, attribute: node) } ?? [])
             for refusal in refusals { refuse(refusal.node, refusal.reason) }
             return record.functions(for: node.formats).map { "\(raw: $0)" }
         }

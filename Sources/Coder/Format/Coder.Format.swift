@@ -15,6 +15,8 @@ extension Coder {
 
         static func key(_ reading: inout Reading, from input: inout Input) throws(Failure) -> Key?
 
+        static func name(_ input: inout Input) throws(Failure) -> Key?
+
         static func matches(_ key: borrowing Key, _ name: borrowing Coder.Name) -> Bool
 
         static func skip(_ input: inout Input) throws(Failure)
@@ -34,6 +36,8 @@ extension Coder {
         static func writing(count: Cardinal, into buffer: inout Buffer) throws(Failure) -> Writing
 
         static func write(_ name: borrowing Coder.Name, _ writing: inout Writing, into buffer: inout Buffer) throws(Failure)
+
+        static func write(_ name: borrowing Coder.Name, into buffer: inout Buffer) throws(Failure)
 
         static func end(_ writing: consuming Writing, into buffer: inout Buffer) throws(Failure)
     }
