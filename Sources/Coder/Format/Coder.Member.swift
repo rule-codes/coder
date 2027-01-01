@@ -75,7 +75,11 @@ where
     ) throws(Format.Failure) {
         guard !value.omits(output) else { return }
         try Format.write(name, &writing, into: &buffer)
-        try value.serialize(output, into: &buffer)
+        do throws(Format.Failure) {
+            try value.serialize(output, into: &buffer)
+        } catch {
+            throw Format.failure(error, under: name)
+        }
     }
 }
 

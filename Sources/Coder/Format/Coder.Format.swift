@@ -27,6 +27,8 @@ extension Coder {
 
         static func failure(_ failure: Failure, under name: borrowing Coder.Name, at input: borrowing Input) -> Failure
 
+        static func failure(_ failure: Failure, under name: borrowing Coder.Name) -> Failure
+
         static var isCounted: Bool { get }
 
         static func writing(count: Cardinal, into buffer: inout Buffer) throws(Failure) -> Writing
@@ -41,6 +43,9 @@ extension Coder.Format where Input: ~Copyable & ~Escapable, Buffer: ~Copyable & 
 
     @inlinable
     public static func repeated(_ name: borrowing Coder.Name, at input: borrowing Input) -> Failure? { nil }
+
+    @inlinable
+    public static func failure(_ failure: Failure, under name: borrowing Coder.Name) -> Failure { failure }
 }
 
 extension Coder.Format where Input: ~Copyable & ~Escapable, Buffer: ~Copyable & ~Escapable, Reading: ~Copyable, Writing: ~Copyable {

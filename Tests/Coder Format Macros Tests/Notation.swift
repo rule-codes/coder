@@ -64,6 +64,9 @@
             static func failure(_ failure: Failure, under name: borrowing Coder.Name, at input: borrowing Reader) -> Failure {
                 Failure(message: "\(name.text): \(failure.message)")
             }
+            static func failure(_ failure: Failure, under name: borrowing Coder.Name) -> Failure {
+                Failure(message: "\(name.text): \(failure.message)")
+            }
             static var isCounted: Bool { false }
             static func writing(count: Cardinal, into buffer: inout String) throws(Failure) { buffer += "(" }
             static func write(_ name: borrowing Coder.Name, _ writing: inout Void, into buffer: inout String) throws(Failure) { buffer += name.text + "=" }

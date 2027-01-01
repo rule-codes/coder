@@ -25,6 +25,23 @@
         case nothing
     }
 
+    private struct Sealed: Notation.Coded, Equatable {
+        static func parse(_ input: inout Notation.Reader) throws(Notation.Failure) -> Self { Self() }
+        static func serialize(_ output: borrowing Self, into buffer: inout String) throws(Notation.Failure) {
+            throw Notation.Failure(message: "sealed")
+        }
+    }
+
+    @Coded(Notation.Format.self)
+    private struct Letter: Notation.Coded, Equatable {
+        var seal: Sealed
+    }
+
+    @Coded(Notation.Format.self)
+    private struct Parcel: Notation.Coded, Equatable {
+        var letter: Letter
+    }
+
     @Coded(Notation.Format.self, keys: .snake)
     private struct Wide: Notation.Coded, Equatable {
         var a0, a1, a2, a3, a4, a5, a6, a7, a8, a9: Int
@@ -72,6 +89,10 @@
             #expect(throws: Notation.Failure(message: "no: not a Int: x")) { try read("(no=x;)", as: Address.self) }
             #expect(throws: Notation.Failure(message: "unknown square")) { try read("(square=())", as: Figure.self) }
             #expect(throws: Notation.Failure(message: "unknown a second case")) { try read("(nothing=();nothing=())", as: Figure.self) }
+        }
+
+        @Test func `a member that cannot be written is named by its path`() {
+            #expect(throws: Notation.Failure(message: "letter: seal: sealed")) { try text(Parcel(letter: Letter(seal: Sealed()))) }
         }
 
         @Test func `a record of more than thirty-two members is read and written`() throws {
