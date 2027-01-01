@@ -50,7 +50,34 @@
         var firstName, lastName, middleName: String
     }
 
+    private enum Terse: Coder.Format {
+        typealias Input = Notation.Reader
+        typealias Buffer = String
+        typealias Key = String
+        typealias Failure = Notation.Failure
+
+        static func reading(_ input: inout Notation.Reader) throws(Failure) {}
+        static func key(_ reading: inout Void, from input: inout Notation.Reader) throws(Failure) -> String? { nil }
+        static func matches(_ key: borrowing String, _ name: borrowing Coder.Name) -> Bool { copy key == name.text }
+        static func skip(_ input: inout Notation.Reader) throws(Failure) {}
+        static func unknown(_ name: String, at input: borrowing Notation.Reader) -> Failure { Failure(message: name) }
+        static func missing(_ name: borrowing Coder.Name, at input: borrowing Notation.Reader) -> Failure { Failure(message: name.text) }
+        static func failure(_ failure: Failure, under name: borrowing Coder.Name, at input: borrowing Notation.Reader) -> Failure {
+            failure
+        }
+        static var isCounted: Bool { false }
+        static func writing(count: Cardinal, into buffer: inout String) throws(Failure) {}
+        static func write(_ name: borrowing Coder.Name, _ writing: inout Void, into buffer: inout String) throws(Failure) {}
+        static func end(_ writing: consuming Void, into buffer: inout String) throws(Failure) {}
+    }
+
     @Suite struct `Coded Tests` {
+
+        @Test func `a format that names no path passes a failure on as it is`() {
+            let failure = Notation.Failure(message: "sealed")
+
+            #expect(Terse.failure(failure, under: .init("seal")) == failure)
+        }
 
         private func text<T: Notation.Coded>(_ value: T) throws -> String {
             var buffer = ""
@@ -89,6 +116,16 @@
             #expect(throws: Notation.Failure(message: "no: not a Int: x")) { try read("(no=x;)", as: Address.self) }
             #expect(throws: Notation.Failure(message: "unknown square")) { try read("(square=())", as: Figure.self) }
             #expect(throws: Notation.Failure(message: "unknown a second case")) { try read("(nothing=();nothing=())", as: Figure.self) }
+        }
+
+        @Test func `a format that says nothing of a member read twice keeps the last value`() throws {
+            #expect(try read("(street=Kade;no=1;no=2;)") == Address(street: "Kade", number: 2, weight: 1.5))
+        }
+
+        @Test func `a member leaves out only what its coder leaves out`() {
+            let member = Coder.Member<Notation.Format, Notation.Format.Codec<Int>>(.init("no"), .init(nulls: .written))
+
+            #expect(!member.omits(0))
         }
 
         @Test func `a member that cannot be written is named by its path`() {
