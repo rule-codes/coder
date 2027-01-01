@@ -226,9 +226,11 @@ let package = Package(
                 .target(name: "Coder Macros"),
                 .target(name: "Coder Format Macros"),
                 .target(name: "Coder Macros Implementation"),
+                .target(name: "Coder Test Support"),
                 .product(name: "Cardinal", package: "cardinal"),
                 .product(name: "SwiftDiagnostics", package: "swift-syntax", condition: .when(traits: ["Macros"])),
                 .product(name: "SwiftSyntax", package: "swift-syntax", condition: .when(traits: ["Macros"])),
+                .product(name: "SwiftSyntaxBuilder", package: "swift-syntax", condition: .when(traits: ["Macros"])),
                 .product(name: "SwiftSyntaxMacroExpansion", package: "swift-syntax", condition: .when(traits: ["Macros"])),
                 .product(name: "SwiftSyntaxMacros", package: "swift-syntax", condition: .when(traits: ["Macros"])),
             ]

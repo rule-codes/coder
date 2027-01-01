@@ -2,6 +2,7 @@
     import Coder
     import Coder_Format_Macros
     import Coder_Macros
+    import Coder_Test_Support
     import SwiftDiagnostics
     import SwiftSyntax
     import SwiftSyntaxBuilder
@@ -19,10 +20,41 @@
     }
 
     @Coded(Notation.Format.self)
-    private enum Figure: Notation.Coded, Equatable {
+    private enum Figure: Notation.Coded, Coder.Figure {
         case circle(radius: Double)
-        case label(String, at: Address)
+        case label(String, at: [Int])
+        case weight(Int?)
         case nothing
+    }
+
+    @Coded(Notation.Format.self)
+    private enum Signal: Notation.Coded, Coder.Signal {
+        case red, green
+    }
+
+    @Coded(Notation.Format.self)
+    private enum Word: String, Notation.Coded, Coder.Ranked {
+        case low
+        case high = "the highest"
+    }
+
+    @Coded(Notation.Format.self)
+    private enum Number: Int, Notation.Coded, Coder.Ranked {
+        case low
+        case high = 9
+    }
+
+    @Coded(Notation.Format.self, keys: .snake)
+    private enum Event: Notation.Coded, Equatable {
+        case signedOut
+        @Named("in") case signedIn(userName: String)
+        indirect case both(Event, Event)
+    }
+
+    @Coded(Notation.Format.self)
+    private enum Envelope: Notation.Coded, Equatable {
+        case open
+        case closed(Sealed)
     }
 
     private struct Sealed: Notation.Coded, Equatable {
@@ -99,10 +131,13 @@
 
         @Test func `a format written outside the package codes a struct and an enum`() throws {
             let address = Address(street: "Kade", number: 7, weight: 2)
+            #expect(try text(address) == "(street=Kade;no=7;weight=2.0;)")
+            #expect(try read("(street=Kade;no=7;weight=2.0;)") == address)
             let figures: [(Figure, String)] = [
                 (.circle(radius: 2.5), "(circle=(radius=2.5;))"),
-                (.label("x", at: address), "(label=(_0=x;at=(street=Kade;no=7;weight=2.0;);))"),
-                (.nothing, "(nothing=())"),
+                (.label("x", at: [1]), "(label=(_0=x;at=(1;);))"),
+                (.weight(nil), "(weight=(_0=-;))"),
+                (.nothing, "nothing"),
             ]
             for (figure, written) in figures {
                 #expect(try text(figure) == written)
@@ -115,7 +150,62 @@
             #expect(throws: Notation.Failure(message: "missing no")) { try read("(street=Kade;)", as: Address.self) }
             #expect(throws: Notation.Failure(message: "no: not a Int: x")) { try read("(no=x;)", as: Address.self) }
             #expect(throws: Notation.Failure(message: "unknown square")) { try read("(square=())", as: Figure.self) }
-            #expect(throws: Notation.Failure(message: "unknown a second case")) { try read("(nothing=();nothing=())", as: Figure.self) }
+            #expect(throws: Notation.Failure(message: "unknown a second case")) { try read("(circle=(radius=1);nothing=())", as: Figure.self) }
+        }
+
+        private func check<T: Notation.Coded>(_ sample: Coder.Sample<T>) throws {
+            for value in sample.values { #expect(sample.isSame(try read(text(value)), value), "\(T.self): \(value)") }
+        }
+
+        private func check<each T: Notation.Coded>(_ samples: Coder.Samples<repeat each T>) throws {
+            repeat try check(each samples.types)
+        }
+
+        @Test func `each kind of enum of the shared list reads back what it wrote`() throws {
+            try check(Coder.cases(Figure.self, Signal.self, Word.self, Number.self))
+        }
+
+        @Test func `a case without values is its name, and a case with a raw value is that value`() throws {
+            #expect(try text(Signal.green) == "green")
+            #expect(try [Word.low, .high].map(text) == ["low", "the highest"])
+            #expect(try [Number.low, .high].map(text) == ["0;", "9;"])
+        }
+
+        @Test func `a case is named by its annotation or by the option, and may hold its own enum`() throws {
+            let event = Event.both(.signedOut, .signedIn(userName: "ann"))
+            #expect(try text(event) == "(both=(_0=signed_out;_1=(in=(user_name=ann;));))")
+            #expect(try read(text(event)) == event)
+        }
+
+        @Test func `an unknown case is named, whatever the kind of enum`() throws {
+            #expect(throws: Notation.Failure(message: "unknown blue")) { try read("blue", as: Signal.self) }
+            #expect(throws: Notation.Failure(message: "unknown middle")) { try read("middle", as: Word.self) }
+            #expect(throws: Notation.Failure(message: "unknown 4")) { try read("4", as: Number.self) }
+            #expect(throws: Notation.Failure(message: "unknown square")) { try read("square", as: Figure.self) }
+            #expect(throws: Notation.Failure(message: "unknown no case")) { try read("()", as: Figure.self) }
+            #expect(throws: Notation.Failure(message: "unknown no case")) { try read("(red=())", as: Signal.self) }
+            #expect(throws: Notation.Failure(message: "circle: radius: not a Double: x")) { try read("(circle=(radius=x))", as: Figure.self) }
+        }
+
+        @Test func `a value of a case that cannot be written is named by its path`() {
+            #expect(throws: Notation.Failure(message: "closed: _0: sealed")) { try text(Envelope.closed(Sealed())) }
+        }
+
+        @Test func `a case that cannot be coded is refused with a reason`() throws {
+            #expect(
+                try diagnostics(of: "enum E { @Named(\"x\") case a, b; @Absent(1) case c(Int); case d(x: Int); case d(y: Int)\n#if X\ncase e\n#endif\n}") == [
+                    "@Coded cannot code `e` inside `#if`: declare it outside the condition",
+                    "@Named names one case: declare each case on its own",
+                    "@Coded reads `@Absent` only on a property of a struct: remove it from this case",
+                    "@Coded cannot tell two cases named \"x\" apart: give each its own name with `@Named`",
+                    "@Coded cannot tell two cases named \"d\" apart: give each its own name with `@Named`",
+                ]
+            )
+            #expect(
+                try diagnostics(of: "enum E: String { @Named(\"x\") case a }") == [
+                    "@Coded codes a case with a raw value as that value: write the name there, without `@Named`"
+                ]
+            )
         }
 
         @Test func `a format that says nothing of a member read twice keeps the last value`() throws {

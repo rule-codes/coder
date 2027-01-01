@@ -47,6 +47,7 @@
                 guard input.take("=") else { throw Failure(message: "expected =") }
                 return key
             }
+            static func name(_ input: inout Reader) throws(Failure) -> String? { input.rest.first == "(" ? nil : try input.word() }
             static func matches(_ key: borrowing String, _ name: borrowing Coder.Name) -> Bool { copy key == name.text }
             static func skip(_ input: inout Reader) throws(Failure) {
                 guard input.take("(") else {
@@ -70,6 +71,7 @@
             static var isCounted: Bool { false }
             static func writing(count: Cardinal, into buffer: inout String) throws(Failure) { buffer += "(" }
             static func write(_ name: borrowing Coder.Name, _ writing: inout Void, into buffer: inout String) throws(Failure) { buffer += name.text + "=" }
+            static func write(_ name: borrowing Coder.Name, into buffer: inout String) throws(Failure) { buffer += name.text }
             static func end(_ writing: consuming Void, into buffer: inout String) throws(Failure) { buffer += ")" }
 
             struct Codec<Value: Notation.Coded>: Coding {
@@ -98,4 +100,35 @@
     extension String: Notation.Coded {}
     extension Int: Notation.Coded {}
     extension Double: Notation.Coded {}
+
+    extension Optional: Notation.Coded where Wrapped: Notation.Coded {
+        static func parse(_ input: inout Notation.Reader) throws(Notation.Failure) -> Self { input.take("-") ? nil : try Wrapped.parse(&input) }
+        static func serialize(_ output: borrowing Self, into buffer: inout String) throws(Notation.Failure) {
+            guard let value = copy output else {
+                buffer += "-"
+                return
+            }
+            try Wrapped.serialize(value, into: &buffer)
+        }
+    }
+
+    extension Array: Notation.Coded where Element: Notation.Coded {
+        static func parse(_ input: inout Notation.Reader) throws(Notation.Failure) -> Self {
+            var elements: Self = []
+            guard input.take("(") else { throw Notation.Failure(message: "expected (") }
+            while !input.take(")") {
+                elements.append(try Element.parse(&input))
+                _ = input.take(";")
+            }
+            return elements
+        }
+        static func serialize(_ output: borrowing Self, into buffer: inout String) throws(Notation.Failure) {
+            buffer += "("
+            for element in copy output {
+                try Element.serialize(element, into: &buffer)
+                buffer += ";"
+            }
+            buffer += ")"
+        }
+    }
 #endif

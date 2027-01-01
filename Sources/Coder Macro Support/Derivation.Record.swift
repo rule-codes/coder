@@ -11,6 +11,7 @@
             enum Shape {
                 case members([Member])
                 case cases([(name: String, key: String, number: String?, members: [Member])])
+                case raw(TypeSyntax)
             }
 
             struct Member {
@@ -27,7 +28,7 @@
 
     extension Derivation.Record {
         public init?(_ declaration: some DeclGroupSyntax, named name: String, attribute node: AttributeSyntax, owned: [String] = []) {
-            let key = { (name: String) in "\"\(node.option("keys") == "snake" ? name.snake : name)\"" }
+            let key = { (name: String) in Derivation.key(name, in: node) }
             let nulls = node.option("nulls") == "omitted" ? ".omitted" : ".written"
             self.name = name
             self.access = declaration.modifiers.map(\.name.text).first { $0 == "public" || $0 == "package" }.map { "\($0) " } ?? ""
@@ -49,6 +50,10 @@
                 )
             } else if let choice = declaration.as(EnumDeclSyntax.self) {
                 self.owned = []
+                if let raw = choice.raw, !raw.isText {
+                    self.shape = .raw(raw)
+                    return
+                }
                 self.shape = .cases(
                     choice.cases.map { one in
                         let members = one.values.enumerated().map { index, value in
@@ -63,7 +68,8 @@
                                 nulls: nulls
                             )
                         }
-                        return (one.name, one.attributes.argument(of: "Named") ?? key(one.name), one.attributes.option("number", of: "Named"), members)
+                        let name = choice.key(of: one.name, raw: one.raw, attributes: one.attributes, in: node)
+                        return (one.name, name, one.attributes.option("number", of: "Named"), members)
                     }
                 )
             } else {
@@ -75,33 +81,38 @@
     extension Derivation.Record {
         public func text(in format: String, coder: ((TypeSyntax, String) -> String)? = nil) -> (parse: String, serialize: String) {
             let coder = coder ?? { type, nulls in "\(format).Codec<\(type.trimmedDescription)>(nulls: \(nulls))" }
-            let derivation = { (members: [Member], construct: String?) in
-                Derivation(
-                    format: format,
-                    output: name,
-                    construct: construct,
-                    parts: members.enumerated().map { index, member in
-                        .init(
-                            index: index,
-                            label: member.label,
-                            type: member.type.trimmedDescription,
-                            member: "\(format).Part(.init(\(Derivation.name(member.key, number: member.number))), \(coder(member.type, member.nulls)))",
-                            absent: member.absent ?? (member.type.wrapped == nil ? nil : ".some(nil)"),
-                            value: member.value
-                        )
-                    }
-                )
-            }
             switch shape {
             case .members(let members):
-                let derivation = derivation(members, nil)
+                let derivation = Derivation(format: format, output: name, parts: parts(members, in: format, coder: coder))
                 return (derivation.parse, derivation.serialize)
 
-            case .cases(let cases):
-                let cases = cases.map { one in
-                    (name: one.name, key: Derivation.name(one.key, number: one.number), payload: derivation(one.members, "\(name).`\(one.name)`"))
+            case .cases:
+                let cases = cases(in: format, coder: coder).map { one in
+                    (name: one.name, key: Derivation.name(one.key, number: one.number), payload: Derivation(format: format, output: name, construct: "\(name).`\(one.name)`", parts: one.parts))
                 }
                 return (Derivation.parse(cases: cases, format: format, output: name), Derivation.serialize(cases: cases, format: format))
+
+            case .raw(let type):
+                let coder = coder(type, ".written")
+                return (Derivation.parse(raw: coder, format: format, output: name), Derivation.serialize(raw: coder))
+            }
+        }
+
+        public func cases(in format: String, coder: (TypeSyntax, String) -> String) -> [(name: String, key: String, number: String?, parts: [Derivation.Part])] {
+            guard case .cases(let cases) = shape else { return [] }
+            return cases.map { ($0.name, $0.key, $0.number, parts($0.members, in: format, coder: coder)) }
+        }
+
+        private func parts(_ members: [Member], in format: String, coder: (TypeSyntax, String) -> String) -> [Derivation.Part] {
+            members.enumerated().map { index, member in
+                .init(
+                    index: index,
+                    label: member.label,
+                    type: member.type.trimmedDescription,
+                    member: "\(format).Part(.init(\(Derivation.name(member.key, number: member.number))), \(coder(member.type, member.nulls)))",
+                    absent: member.absent ?? (member.type.wrapped == nil ? nil : ".some(nil)"),
+                    value: member.value
+                )
             }
         }
 
@@ -118,6 +129,10 @@
             guard case .cases(let cases) = shape else { return false }
             return cases.isEmpty
         }
+    }
+
+    extension Derivation {
+        static func key(_ name: String, in node: AttributeSyntax) -> String { "\"\(node.option("keys") == "snake" ? name.snake : name)\"" }
     }
 
     extension AttributeListSyntax {
