@@ -239,6 +239,7 @@ let package = Package(
             name: "Coder Tests",
             dependencies: [
                 .target(name: "Coder"),
+                .target(name: "Coder Test Support"),
                 .product(name: "Byte", package: "byte"),
                 .product(name: "Cardinal", package: "cardinal"),
                 .product(
