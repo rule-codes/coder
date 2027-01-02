@@ -1,10 +1,6 @@
 #if Syntax || Macros
     public import SwiftSyntax
 
-    extension EnumCaseElementSyntax {
-        var literal: ExprSyntax? { rawValue?.value.trimmed }
-    }
-
     extension EnumDeclSyntax {
         public var cases: [(name: String, raw: ExprSyntax?, values: [(label: String?, type: TypeSyntax)], attributes: AttributeListSyntax)] {
             memberBlock.members.compactMap { $0.decl.as(EnumCaseDeclSyntax.self) }.flatMap { declaration in
