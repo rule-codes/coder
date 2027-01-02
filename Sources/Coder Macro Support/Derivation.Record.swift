@@ -18,7 +18,8 @@
             self.access = declaration.modifiers.map(\.name.text).first { $0 == "public" || $0 == "package" }.map { "\($0) " } ?? ""
             if let record = declaration.as(StructDeclSyntax.self) {
                 let stored = record.stored
-                self.owned = owned.filter { attribute in stored.contains { $0.attributes.contains(attribute) } }
+                let attached = Set(stored.flatMap(\.attributes.names))
+                self.owned = owned.filter { attached.contains($0) }
                 self.shape = .members(
                     zip(stored, record.labels(for: stored.map(\.name))).map { member, label in
                         Member(
@@ -120,12 +121,14 @@
     }
 
     extension AttributeListSyntax {
-        func contains(_ name: String) -> Bool {
-            contains { element in
-                guard case .attribute(let attribute) = element else { return false }
-                return attribute.attributeName.as(IdentifierTypeSyntax.self)?.name.text == name
+        var names: [String] {
+            compactMap { element in
+                guard case .attribute(let attribute) = element else { return nil }
+                return attribute.attributeName.as(IdentifierTypeSyntax.self)?.name.text
             }
         }
+
+        func contains(_ name: String) -> Bool { names.contains(name) }
     }
 
     extension Derivation.Record: Swift.Sendable {}
