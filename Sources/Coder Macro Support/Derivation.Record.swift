@@ -7,22 +7,6 @@
             public let access: String
             let shape: Shape
             let owned: [String]
-
-            enum Shape {
-                case members([Member])
-                case cases([(name: String, key: String, number: String?, members: [Member])])
-                case raw(TypeSyntax)
-            }
-
-            struct Member {
-                let label: String?
-                let value: String
-                let key: String
-                let number: String?
-                let type: TypeSyntax
-                let absent: String?
-                let nulls: String
-            }
         }
     }
 
